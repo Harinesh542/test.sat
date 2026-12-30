@@ -9,7 +9,7 @@
     "dev": "node --watch src/server.js",
     "seed": "node src/seed.js",
     "test": "node --test",
-    "lint": "node --check src/app.js && node --check src/server.js && node --check src/routes/stations.js && node --check src/routes/auth.js && node --check src/utils/validateStation.js && node --check src/utils/validateRegistration.js"
+    "lint": "node --check src/app.js && node --check src/server.js && node --check src/routes/stations.js && node --check src/routes/auth.js && node --check src/routes/favorites.js && node --check src/middleware/requireAuth.js && node --check src/utils/validateStation.js && node --check src/utils/validateRegistration.js && node --check src/utils/tokens.js"
   },
   "engines": {
     "node": ">=20"
@@ -19,6 +19,7 @@
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.12.1"
   }
 }

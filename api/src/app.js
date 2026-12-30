@@ -1,6 +1,7 @@
 const cors = require("cors");
 const express = require("express");
 const authRouter = require("./routes/auth");
+const favoritesRouter = require("./routes/favorites");
 const stationsRouter = require("./routes/stations");
 
 const app = express();
@@ -17,6 +18,7 @@ app.get("/health", (_request, response) => {
 });
 
 app.use("/api/auth", authRouter);
+app.use("/api/favorites", favoritesRouter);
 app.use("/api/stations", stationsRouter);
 
 app.use((request, response) => {

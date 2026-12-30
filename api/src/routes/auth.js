@@ -2,6 +2,7 @@ const bcrypt = require("bcryptjs");
 const express = require("express");
 const User = require("../models/User");
 const { normalizeRegistration } = require("../utils/validateRegistration");
+const { createAccessToken } = require("../utils/tokens");
 
 const router = express.Router();
 
@@ -31,6 +32,7 @@ router.post("/register", async (request, response, next) => {
 
     return response.status(201).json({
       message: "Account created.",
+      token: createAccessToken(user.id),
       user: {
         id: user.id,
         name: user.name,
@@ -44,6 +46,38 @@ router.post("/register", async (request, response, next) => {
         .status(409)
         .json({ error: "An account with that email or phone already exists." });
     }
+    return next(error);
+  }
+});
+
+router.post("/login", async (request, response, next) => {
+  const email =
+    typeof request.body?.email === "string"
+      ? request.body.email.trim().toLowerCase()
+      : "";
+  const password =
+    typeof request.body?.password === "string" ? request.body.password : "";
+
+  if (!email || !password) {
+    return response.status(400).json({ error: "Email and password are required." });
+  }
+
+  try {
+    const user = await User.findOne({ email }).select("+passwordHash");
+    if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
+      return response.status(401).json({ error: "Email or password is incorrect." });
+    }
+
+    return response.json({
+      token: createAccessToken(user.id),
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        phone: user.phone,
+      },
+    });
+  } catch (error) {
     return next(error);
   }
 });

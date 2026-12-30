@@ -10,6 +10,15 @@ const connectorSchema = new mongoose.Schema(
   { _id: false },
 );
 
+const reviewSchema = new mongoose.Schema(
+  {
+    author: { type: String, required: true, trim: true, maxlength: 80 },
+    rating: { type: Number, required: true, min: 1, max: 5 },
+    comment: { type: String, required: true, trim: true, maxlength: 1000 },
+  },
+  { timestamps: true },
+);
+
 const stationSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true, maxlength: 120 },
@@ -38,6 +47,7 @@ const stationSchema = new mongoose.Schema(
     },
     amenities: [{ type: String, trim: true }],
     userNotes: [{ type: String, trim: true, maxlength: 500 }],
+    reviews: [reviewSchema],
   },
   { timestamps: true },
 );

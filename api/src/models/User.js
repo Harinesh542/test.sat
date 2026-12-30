@@ -13,6 +13,7 @@ const userSchema = new mongoose.Schema(
     },
     phone: { type: String, required: true, unique: true, trim: true },
     passwordHash: { type: String, required: true, select: false },
+    favorites: [{ type: mongoose.Schema.Types.ObjectId, ref: "Station" }],
   },
   { timestamps: true },
 );
