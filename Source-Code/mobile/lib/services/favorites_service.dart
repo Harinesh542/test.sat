@@ -7,6 +7,34 @@ import 'api_config.dart';
 import 'auth_session.dart';
 
 class FavoritesService {
+  Future<bool> isFavorite(String stationId) async {
+    final token = await AuthSession.readToken();
+    if (token == null) return false;
+    final client = HttpClient();
+    final uri = Uri.parse('$apiBaseUrl/favorites/$stationId');
+    try {
+      final request = await client.getUrl(uri);
+      request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
+      final response = await request.close().timeout(
+        const Duration(seconds: 10),
+      );
+      final body = await utf8.decoder.bind(response).join();
+      final decoded = jsonDecode(body);
+      if (response.statusCode != HttpStatus.ok ||
+          decoded is! Map<String, dynamic> ||
+          decoded['favorite'] is! bool) {
+        throw HttpException('Could not check favorite status.', uri: uri);
+      }
+      return decoded['favorite'] as bool;
+    } on SocketException {
+      throw Exception('Could not reach the API. Check that the server is running.');
+    } on TimeoutException {
+      throw Exception('Favorite request timed out. Please try again.');
+    } finally {
+      client.close(force: true);
+    }
+  }
+
   Future<List<Station>> fetchFavorites() async {
     final token = await AuthSession.readToken();
     if (token == null) throw Exception('Sign in to view your favorites.');

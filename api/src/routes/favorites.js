@@ -22,6 +22,22 @@ router.get("/", async (request, response, next) => {
   }
 });
 
+router.get("/:stationId", async (request, response, next) => {
+  if (!mongoose.isValidObjectId(request.params.stationId)) {
+    return response.status(400).json({ error: "Invalid station ID." });
+  }
+
+  try {
+    const user = await User.exists({
+      _id: request.userId,
+      favorites: request.params.stationId,
+    });
+    return response.json({ favorite: Boolean(user) });
+  } catch (error) {
+    return next(error);
+  }
+});
+
 router.post("/:stationId", async (request, response, next) => {
   if (!mongoose.isValidObjectId(request.params.stationId)) {
     return response.status(400).json({ error: "Invalid station ID." });

@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../models/station.dart';
 import '../services/station_service.dart';
 import '../widgets/station_card.dart';
+import 'favorites_screen.dart';
+import 'map_screen.dart';
 import 'search_screen.dart';
 import 'station_list_screen.dart';
 
@@ -144,6 +146,31 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
             ],
           );
+        },
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: 0,
+        destinations: const [
+          NavigationDestination(icon: Icon(Icons.home_outlined), label: 'Home'),
+          NavigationDestination(
+            icon: Icon(Icons.map_outlined),
+            label: 'Map',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.favorite_border),
+            label: 'Favorites',
+          ),
+        ],
+        onDestinationSelected: (index) {
+          if (index == 1) {
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const MapScreen()),
+            );
+          } else if (index == 2) {
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const FavoritesScreen()),
+            );
+          }
         },
       ),
     );
