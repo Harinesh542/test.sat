@@ -7,7 +7,7 @@ Electric Track is a starter project for discovering EV charging stations. It con
 ```text
 .
 ├── Source-Code/
-│   └── mobile/                 # Flutter Android app: home, search, and station browsing
+│   └── mobile/                 # Flutter Android app: home, search, map, favorites
 ├── api/
 │   ├── src/
 │   │   ├── models/             # Mongoose station model
@@ -45,6 +45,8 @@ Requirements: Flutter SDK, Node.js 20+, npm, and Docker Desktop (or a MongoDB se
    The API listens on `http://localhost:4000`. `GET /health` checks API availability;
    station endpoints are under `/api/stations`, and mobile registration is
    `POST /api/auth/register`.
+   Before starting, set `JWT_SECRET` in `api/.env` to a private random value of
+   at least 32 characters.
 
 3. Start the admin dashboard in another terminal:
 
@@ -75,6 +77,11 @@ Requirements: Flutter SDK, Node.js 20+, npm, and Docker Desktop (or a MongoDB se
    The Android debug manifest allows cleartext HTTP for local development only.
    Use HTTPS and a production API URL for release builds.
 
+   For the Google Maps screen, add `MAPS_API_KEY=your-restricted-key` to your
+   user Gradle properties file at `%USERPROFILE%\.gradle\gradle.properties`.
+   Restrict the key to this Android app and the Maps SDK for Android. Do not
+   commit the key.
+
 ## API overview
 
 - `GET /api/stations` — list stations; supports `?search=...`, `?connector=CCS2`,
@@ -83,11 +90,17 @@ Requirements: Flutter SDK, Node.js 20+, npm, and Docker Desktop (or a MongoDB se
 - `PATCH /api/stations/:id` — update a station's open/closed/maintenance status.
 - `DELETE /api/stations/:id` — remove a station.
 - `POST /api/auth/register` — register with name, email, phone, and password.
+- `POST /api/auth/login` — log in and receive an access token.
+- `GET /api/favorites` — list the signed-in user's saved stations.
+- `POST /api/favorites/:stationId` — save a station to favorites.
+- `DELETE /api/favorites/:stationId` — remove a favorite.
+- `POST /api/stations/:id/reviews` — add a guest review with `author`, `rating`,
+  and `comment`.
 - `GET /health` — service health check.
 
-Registration stores a bcrypt password hash. Login and dashboard authentication are not
-implemented; add authentication and role-based authorization before exposing
-station-management endpoints publicly.
+Registration stores a bcrypt password hash. Favorites require the mobile app's
+bearer token. Station-management endpoints are still unauthenticated; add
+role-based authorization before exposing them publicly.
 
 Stations can include an `openingHours` string (for example, `"Open 24 hours"` or
 `"06:00-23:00"`) and a `userNotes` string array; older records display "Hours not
