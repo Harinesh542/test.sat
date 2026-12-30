@@ -1,6 +1,7 @@
 import 'package:electric_track/models/station.dart';
 import 'package:electric_track/screens/home_screen.dart';
 import 'package:electric_track/screens/login_screen.dart';
+import 'package:electric_track/screens/search_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -47,7 +48,7 @@ void main() {
     expect(find.text('Enter a valid email address.'), findsOneWidget);
   });
 
-  testWidgets('home screen shows station sections and filters search', (
+  testWidgets('home screen shows station sections and opens search', (
     tester,
   ) async {
     final station = Station.fromJson({
@@ -73,9 +74,38 @@ void main() {
     expect(find.text('Popular stations'), findsOneWidget);
     expect(find.text('Central Charge'), findsNWidgets(2));
 
-    await tester.enterText(find.byType(TextField), 'unknown');
+    await tester.tap(find.byType(TextField));
     await tester.pumpAndSettle();
-    expect(find.text('Central Charge'), findsNothing);
-    expect(find.text('No matching charging stations found.'), findsOneWidget);
+    expect(find.text('Find a station'), findsOneWidget);
+  });
+
+  testWidgets('station search matches city and coordinates', (tester) async {
+    final station = Station.fromJson({
+      '_id': 'station-1',
+      'name': 'Central Charge',
+      'address': 'Main Street, Bengaluru',
+      'lat': 12.9,
+      'lng': 77.6,
+      'connectors': [
+        {'type': 'CCS2', 'powerKw': 50, 'available': 2, 'total': 3},
+      ],
+      'pricePerKwh': 18,
+      'status': 'open',
+    });
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SearchScreen(loadStations: () async => [station]),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), 'Bengaluru');
+    await tester.pumpAndSettle();
+    expect(find.text('Central Charge'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), '12.9, 77.6');
+    await tester.pumpAndSettle();
+    expect(find.text('Central Charge'), findsOneWidget);
   });
 }

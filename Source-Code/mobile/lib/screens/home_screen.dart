@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/station.dart';
 import '../services/station_service.dart';
 import '../widgets/station_card.dart';
+import 'search_screen.dart';
 import 'station_list_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -15,20 +16,12 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final _searchController = TextEditingController();
   late Future<List<Station>> _stations;
-  String _search = '';
 
   @override
   void initState() {
     super.initState();
     _stations = _loadStations();
-  }
-
-  @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
   }
 
   void _refresh() {
@@ -62,11 +55,7 @@ class _HomeScreenState extends State<HomeScreen> {
         future: _stations,
         builder: (context, snapshot) {
           final stations = snapshot.data ?? const <Station>[];
-          final filteredStations = stations.where((station) {
-            final query = _search.toLowerCase();
-            return station.name.toLowerCase().contains(query) ||
-                station.address.toLowerCase().contains(query);
-          }).toList();
+          final filteredStations = stations;
           final popularStations = [...filteredStations]
             ..sort((a, b) => b.availablePorts.compareTo(a.availablePorts));
 
@@ -100,10 +89,14 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: 18),
               TextField(
-                controller: _searchController,
-                onChanged: (value) => setState(() => _search = value.trim()),
+                readOnly: true,
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const SearchScreen(),
+                  ),
+                ),
                 decoration: const InputDecoration(
-                  hintText: 'Search stations or areas',
+                  hintText: 'Search stations, cities, or locations',
                   prefixIcon: Icon(Icons.search),
                 ),
               ),
