@@ -28,6 +28,15 @@ class Station {
   int get availablePorts =>
       connectors.fold(0, (total, connector) => total + connector.available);
 
+  String get city {
+    final addressParts = address
+        .split(',')
+        .map((part) => part.trim())
+        .where((part) => part.isNotEmpty)
+        .toList();
+    return addressParts.length > 1 ? addressParts.last : '';
+  }
+
   factory Station.fromJson(Map<String, dynamic> json) {
     return Station(
       id: json['_id'] as String,
