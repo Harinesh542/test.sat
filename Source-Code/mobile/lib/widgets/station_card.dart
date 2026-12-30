@@ -59,10 +59,7 @@ class StationCard extends StatelessWidget {
               text: '${station.pricePerKwh.toStringAsFixed(2)} per kWh',
             ),
             const SizedBox(height: 8),
-            _StationDetail(
-              icon: Icons.access_time,
-              text: station.openingHours,
-            ),
+            _StationDetail(icon: Icons.access_time, text: station.openingHours),
             const SizedBox(height: 8),
             Text(
               '${station.availablePorts} charging ports available',
@@ -89,11 +86,7 @@ class _StationDetail extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(
-          icon,
-          size: 18,
-          color: Theme.of(context).colorScheme.primary,
-        ),
+        Icon(icon, size: 18, color: Theme.of(context).colorScheme.primary),
         const SizedBox(width: 8),
         Expanded(child: Text(text)),
       ],
