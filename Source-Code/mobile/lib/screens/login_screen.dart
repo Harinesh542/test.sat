@@ -34,7 +34,7 @@ class _LoginScreenState extends State<LoginScreen> {
     });
     try {
       await AuthService().login(
-        email: _emailController.text,
+        identifier: _emailController.text,
         password: _passwordController.text,
       );
       if (!mounted) return;
@@ -105,15 +105,23 @@ class _LoginScreenState extends State<LoginScreen> {
                       keyboardType: TextInputType.emailAddress,
                       textInputAction: TextInputAction.next,
                       decoration: const InputDecoration(
-                        labelText: 'Email',
+                        labelText: 'Email or phone number',
                         prefixIcon: Icon(Icons.email_outlined),
                       ),
                       validator: (value) {
-                        final email = value?.trim() ?? '';
-                        if (email.isEmpty) return 'Enter your email.';
-                        if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
-                            .hasMatch(email)) {
-                          return 'Enter a valid email address.';
+                        final identifier = value?.trim() ?? '';
+                        if (identifier.isEmpty) {
+                          return 'Enter your email or phone number.';
+                        }
+                        if (identifier.contains('@') &&
+                            !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                                .hasMatch(identifier)) {
+                          return 'Enter a valid email address or phone number.';
+                        }
+                        if (!identifier.contains('@') &&
+                            identifier.replaceAll(RegExp(r'\D'), '').length <
+                                8) {
+                          return 'Enter a valid email address or phone number.';
                         }
                         return null;
                       },

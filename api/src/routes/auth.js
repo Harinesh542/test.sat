@@ -51,21 +51,30 @@ router.post("/register", async (request, response, next) => {
 });
 
 router.post("/login", async (request, response, next) => {
-  const email =
-    typeof request.body?.email === "string"
-      ? request.body.email.trim().toLowerCase()
+  const identifier =
+    typeof request.body?.identifier === "string"
+      ? request.body.identifier.trim()
+      : typeof request.body?.email === "string"
+        ? request.body.email.trim()
       : "";
   const password =
     typeof request.body?.password === "string" ? request.body.password : "";
 
-  if (!email || !password) {
-    return response.status(400).json({ error: "Email and password are required." });
+  if (!identifier || !password) {
+    return response
+      .status(400)
+      .json({ error: "Email or phone number and password are required." });
   }
 
   try {
-    const user = await User.findOne({ email }).select("+passwordHash");
+    const accountFilter = identifier.includes("@")
+      ? { email: identifier.toLowerCase() }
+      : { phone: `+${identifier.replace(/\D/g, "")}` };
+    const user = await User.findOne(accountFilter).select("+passwordHash");
     if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
-      return response.status(401).json({ error: "Email or password is incorrect." });
+      return response
+        .status(401)
+        .json({ error: "Email/phone number or password is incorrect." });
     }
 
     return response.json({

@@ -35,7 +35,7 @@ void main() {
 
     await tester.tap(find.text('Log in'));
     await tester.pump();
-    expect(find.text('Enter your email.'), findsOneWidget);
+    expect(find.text('Enter your email or phone number.'), findsOneWidget);
 
     await tester.tap(find.text('New to Electric Track? Sign up'));
     await tester.pumpAndSettle();

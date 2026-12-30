@@ -25,8 +25,10 @@ test("registration and login validate credentials and issue a token", async () =
   const users = [];
   process.env.JWT_SECRET = "test-jwt-secret-that-is-at-least-32-characters-long";
   User.findOne = (filter) => {
-    const email = filter.email ?? filter.$or?.find((item) => item.email)?.email;
-    const phone = filter.$or?.find((item) => item.phone)?.phone;
+    const email =
+      filter.email ?? filter.$or?.find((item) => item.email)?.email;
+    const phone =
+      filter.phone ?? filter.$or?.find((item) => item.phone)?.phone;
     const user = users.find(
       (item) =>
         (email && item.email === email) || (phone && item.phone === phone),
@@ -92,18 +94,29 @@ test("registration and login validate credentials and issue a token", async () =
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          email: "DRIVER@example.com",
+          identifier: "DRIVER@example.com",
           password: "charge-safe-123",
         }),
       });
       assert.equal(login.status, 200);
       assert.equal(typeof (await login.json()).token, "string");
 
+      const phoneLogin = await fetch(`${baseUrl}/api/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          identifier: "+1 (415) 555-2671",
+          password: "charge-safe-123",
+        }),
+      });
+      assert.equal(phoneLogin.status, 200);
+      assert.equal(typeof (await phoneLogin.json()).token, "string");
+
       const wrongPassword = await fetch(`${baseUrl}/api/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          email: "driver@example.com",
+          identifier: "driver@example.com",
           password: "wrong-password",
         }),
       });

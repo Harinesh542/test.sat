@@ -74,7 +74,9 @@ Requirements: Flutter SDK, Node.js 20+, npm, and Docker Desktop (or a MongoDB se
    ```
 
    The Android debug manifest allows cleartext HTTP for local development only.
-   Use HTTPS and a production API URL for release builds.
+   For a physical phone, keep the phone and computer on the same Wi-Fi network
+   and use the computer's reachable LAN IP. The API and MongoDB must be running
+   on the computer. Use HTTPS and a production API URL for release builds.
 
    For the Google Maps screen, add `MAPS_API_KEY=your-restricted-key` to your
    user Gradle properties file at `%USERPROFILE%\.gradle\gradle.properties`
@@ -83,10 +85,12 @@ Requirements: Flutter SDK, Node.js 20+, npm, and Docker Desktop (or a MongoDB se
    commit the key.
 
    For an Android debug APK, install Android Studio (which includes JDK 17) or
-   configure JDK 17 as `JAVA_HOME`, then run from `Source-Code/mobile`:
+   configure JDK 17 as `JAVA_HOME`, then run from `Source-Code/mobile`. For an
+   emulator, the default API URL is `http://10.0.2.2:4000/api`. For a physical
+   phone, replace the example IP with the computer's Wi-Fi IPv4 address:
 
    ```powershell
-   flutter build apk --debug --dart-define=API_BASE_URL=http://10.0.2.2:4000/api
+   flutter build apk --debug --dart-define=API_BASE_URL=http://192.168.1.10:4000/api
    ```
 
    The APK is created at
@@ -103,7 +107,8 @@ Requirements: Flutter SDK, Node.js 20+, npm, and Docker Desktop (or a MongoDB se
 - `PATCH /api/stations/:id` — update station fields or its open/closed status.
 - `DELETE /api/stations/:id` — remove a station.
 - `POST /api/auth/register` — register with name, email, phone, and password.
-- `POST /api/auth/login` — log in and receive an access token.
+- `POST /api/auth/login` — log in with the registered email or phone number
+  and password to receive an access token.
 - `GET /api/favorites` — list the signed-in user's saved stations.
 - `POST /api/favorites/:stationId` — save a station to favorites.
 - `DELETE /api/favorites/:stationId` — remove a favorite.

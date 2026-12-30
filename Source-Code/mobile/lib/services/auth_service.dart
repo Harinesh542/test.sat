@@ -33,11 +33,14 @@ class AuthService {
     }
   }
 
-  Future<void> login({required String email, required String password}) async {
+  Future<void> login({
+    required String identifier,
+    required String password,
+  }) async {
     final uri = Uri.parse('$_baseUrl/auth/login');
     try {
       final result = await _post(uri, {
-        'email': email.trim(),
+        'identifier': identifier.trim(),
         'password': password,
       });
       await _saveToken(result);
