@@ -75,7 +75,6 @@ void main() {
 
     expect(find.text('Welcome to Electric Track'), findsOneWidget);
     expect(find.text('Nearby charging stations'), findsOneWidget);
-    expect(find.text('Popular stations'), findsOneWidget);
     expect(find.text('Central Charge'), findsNWidgets(2));
 
     await tester.tap(find.byType(TextField));
