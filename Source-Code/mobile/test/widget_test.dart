@@ -121,4 +121,78 @@ void main() {
     expect(find.text('CCS2 · 50 kW'), findsOneWidget);
     expect(find.text('Charger is easy to find.'), findsOneWidget);
   });
+
+  testWidgets('station filters match connector, speed, and city', (
+    tester,
+  ) async {
+    Station makeStation({
+      required String id,
+      required String name,
+      required String address,
+      required String connector,
+      required int power,
+    }) {
+      return Station.fromJson({
+        '_id': id,
+        'name': name,
+        'address': address,
+        'lat': 12.9,
+        'lng': 77.6,
+        'connectors': [
+          {'type': connector, 'powerKw': power, 'available': 1, 'total': 1},
+        ],
+        'pricePerKwh': 18,
+        'status': 'open',
+      });
+    }
+
+    final stations = [
+      makeStation(
+        id: 'ccs',
+        name: 'CCS Rapid',
+        address: 'Main Road, Bengaluru',
+        connector: 'CCS2',
+        power: 50,
+      ),
+      makeStation(
+        id: 'type2',
+        name: 'Type 2 Slow',
+        address: 'Lake Road, Chennai',
+        connector: 'Type 2',
+        power: 7,
+      ),
+      makeStation(
+        id: 'chademo',
+        name: 'CHAdeMO Fast',
+        address: 'Park Road, Bengaluru',
+        connector: 'CHAdeMO',
+        power: 22,
+      ),
+    ];
+
+    await tester.pumpWidget(
+      MaterialApp(home: SearchScreen(loadStations: () async => stations)),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('connector-filter')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('CCS').last);
+    await tester.pumpAndSettle();
+    expect(find.text('CCS Rapid'), findsOneWidget);
+    expect(find.text('Type 2 Slow'), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('speed-filter')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Rapid (over 22 kW)').last);
+    await tester.pumpAndSettle();
+    expect(find.text('CCS Rapid'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('city-filter')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Bengaluru').last);
+    await tester.pumpAndSettle();
+    expect(find.text('CCS Rapid'), findsOneWidget);
+    expect(find.text('CHAdeMO Fast'), findsNothing);
+  });
 }
