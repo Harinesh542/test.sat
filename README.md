@@ -44,9 +44,8 @@ Requirements: Flutter SDK, Node.js 20+, npm, and Docker Desktop (or a MongoDB se
 
    The API listens on `http://localhost:4000`. `GET /health` checks API availability;
    station endpoints are under `/api/stations`, and mobile registration is
-   `POST /api/auth/register`.
-   Before starting, set `JWT_SECRET` in `api/.env` to a private random value of
-   at least 32 characters.
+   `POST /api/auth/register`. Before starting, edit `api/.env` and set `JWT_SECRET`
+   to a private random value of at least 32 characters.
 
 3. Start the admin dashboard in another terminal:
 

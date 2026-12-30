@@ -24,6 +24,21 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
     setState(() => _favorites = FavoritesService().fetchFavorites());
   }
 
+  Future<void> _removeFavorite(Station station) async {
+    try {
+      await FavoritesService().setFavorite(station.id, favorite: false);
+      if (!mounted) return;
+      _refresh();
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(this.context).showSnackBar(
+        SnackBar(
+          content: Text(error.toString().replaceFirst('Exception: ', '')),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -69,23 +84,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
             itemBuilder: (context, index) => StationCard(
               station: stations[index],
               isFavorite: true,
-              onToggleFavorite: () {
-                FavoritesService()
-                    .setFavorite(stations[index].id, favorite: false)
-                    .then((_) {
-                      if (mounted) _refresh();
-                    })
-                    .catchError((Object error) {
-                      if (!mounted) return;
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            error.toString().replaceFirst('Exception: ', ''),
-                          ),
-                        ),
-                      );
-                    });
-              },
+              onToggleFavorite: () => _removeFavorite(stations[index]),
             ),
           );
         },
