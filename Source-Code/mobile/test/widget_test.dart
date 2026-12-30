@@ -26,9 +26,7 @@ void main() {
   });
 
   testWidgets('login validates email and offers sign-up', (tester) async {
-    await tester.pumpWidget(
-      const MaterialApp(home: LoginScreen()),
-    );
+    await tester.pumpWidget(const MaterialApp(home: LoginScreen()));
 
     await tester.tap(find.text('Log in'));
     await tester.pump();
