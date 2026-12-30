@@ -16,9 +16,8 @@ class StationDetailsScreen extends StatelessWidget {
         children: [
           Text(
             station.name,
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
+            style: Theme.of(context).textTheme.headlineSmall
+                ?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 20),
           _DetailsCard(
@@ -33,7 +32,10 @@ class StationDetailsScreen extends StatelessWidget {
                 icon: Icons.ev_station_outlined,
                 title: 'Connectors and charging speed',
                 value: station.connectors
-                    .map((connector) => '${connector.type} · ${connector.powerKw} kW')
+                    .map(
+                      (connector) =>
+                          '${connector.type} · ${connector.powerKw} kW',
+                    )
                     .join('\n'),
               ),
               const Divider(height: 24),
@@ -53,30 +55,27 @@ class StationDetailsScreen extends StatelessWidget {
           const SizedBox(height: 20),
           Text(
             'User notes',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
+            style: Theme.of(context).textTheme.titleMedium
+                ?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 8),
           _DetailsCard(
             children: station.userNotes.isEmpty
-                ? const [
-                    Text('No user notes yet.'),
-                  ]
+                ? const [Text('No user notes yet.')]
                 : station.userNotes
-                    .map(
-                      (note) => Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text('•  '),
-                            Expanded(child: Text(note)),
-                          ],
+                      .map(
+                        (note) => Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text('•  '),
+                              Expanded(child: Text(note)),
+                            ],
+                          ),
                         ),
-                      ),
-                    )
-                    .toList(),
+                      )
+                      .toList(),
           ),
         ],
       ),
