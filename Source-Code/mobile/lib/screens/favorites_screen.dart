@@ -64,12 +64,22 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
             itemBuilder: (context, index) => StationCard(
               station: stations[index],
               isFavorite: true,
-              onToggleFavorite: () async {
-                await FavoritesService().setFavorite(
+              onToggleFavorite: () {
+                FavoritesService().setFavorite(
                   stations[index].id,
                   favorite: false,
-                );
-                _refresh();
+                ).then((_) {
+                  if (mounted) _refresh();
+                }).catchError((Object error) {
+                  if (!mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        error.toString().replaceFirst('Exception: ', ''),
+                      ),
+                    ),
+                  );
+                });
               },
             ),
           );

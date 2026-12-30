@@ -4,9 +4,16 @@ import '../models/station.dart';
 import '../screens/station_details_screen.dart';
 
 class StationCard extends StatelessWidget {
-  const StationCard({super.key, required this.station});
+  const StationCard({
+    super.key,
+    required this.station,
+    this.isFavorite,
+    this.onToggleFavorite,
+  });
 
   final Station station;
+  final bool? isFavorite;
+  final VoidCallback? onToggleFavorite;
 
   @override
   Widget build(BuildContext context) {
@@ -41,13 +48,31 @@ class StationCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  Text(
-                    station.status.toUpperCase(),
-                    style: TextStyle(
-                      color: isOpen ? colorScheme.primary : colorScheme.error,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                    ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        station.status.toUpperCase(),
+                        style: TextStyle(
+                          color: isOpen
+                              ? colorScheme.primary
+                              : colorScheme.error,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      if (isFavorite != null && onToggleFavorite != null)
+                        IconButton(
+                          visualDensity: VisualDensity.compact,
+                          tooltip: 'Remove favorite',
+                          onPressed: onToggleFavorite,
+                          icon: const Icon(
+                            Icons.favorite,
+                            color: Colors.red,
+                            size: 20,
+                          ),
+                        ),
+                    ],
                   ),
                 ],
               ),
