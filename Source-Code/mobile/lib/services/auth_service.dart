@@ -27,7 +27,7 @@ class AuthService {
         'phone': phone.trim(),
         'password': password,
       });
-      await _saveToken(result, uri);
+      await _saveToken(result);
     } finally {
       _client.close(force: true);
     }
@@ -43,7 +43,7 @@ class AuthService {
         'email': email.trim(),
         'password': password,
       });
-      await _saveToken(result, uri);
+      await _saveToken(result);
     } finally {
       _client.close(force: true);
     }
@@ -91,7 +91,7 @@ class AuthService {
     }
   }
 
-  Future<void> _saveToken(Map<String, dynamic> result, Uri uri) async {
+  Future<void> _saveToken(Map<String, dynamic> result) async {
     final token = result['token'];
     if (token is! String || token.isEmpty) {
       throw const FormatException('The authentication API did not return a token.');
