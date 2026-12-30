@@ -60,6 +60,15 @@ function validateStationInput(input) {
   ) {
     errors.push("Amenities must be an array of strings.");
   }
+  if (
+    input.userNotes !== undefined &&
+    (!Array.isArray(input.userNotes) ||
+      input.userNotes.some(
+        (note) => typeof note !== "string" || note.length > 500,
+      ))
+  ) {
+    errors.push("User notes must be an array of strings up to 500 characters.");
+  }
 
   return errors;
 }

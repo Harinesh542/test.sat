@@ -37,6 +37,7 @@ const stationSchema = new mongoose.Schema(
       default: "open",
     },
     amenities: [{ type: String, trim: true }],
+    userNotes: [{ type: String, trim: true, maxlength: 500 }],
   },
   { timestamps: true },
 );

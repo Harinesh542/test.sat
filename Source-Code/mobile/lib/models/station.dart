@@ -10,6 +10,7 @@ class Station {
     required this.openingHours,
     required this.status,
     required this.amenities,
+    required this.userNotes,
   });
 
   final String id;
@@ -22,6 +23,7 @@ class Station {
   final String openingHours;
   final String status;
   final List<String> amenities;
+  final List<String> userNotes;
 
   int get availablePorts =>
       connectors.fold(0, (total, connector) => total + connector.available);
@@ -45,6 +47,9 @@ class Station {
       status: json['status'] as String,
       amenities: (json['amenities'] as List<dynamic>? ?? const [])
           .map((amenity) => amenity as String)
+          .toList(),
+      userNotes: (json['userNotes'] as List<dynamic>? ?? const [])
+          .map((note) => note as String)
           .toList(),
     );
   }
