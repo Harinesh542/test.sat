@@ -96,6 +96,10 @@ router.post("/:id/reviews", async (request, response, next) => {
   }
 
   try {
+    const stationExists = await Station.exists({ _id: request.params.id });
+    if (!stationExists) {
+      return response.status(404).json({ error: "Station not found." });
+    }
     const station = await Station.findByIdAndUpdate(
       request.params.id,
       { $push: { reviews: data } },

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'api_config.dart';
+import 'auth_session.dart';
 
 class AuthService {
   AuthService({HttpClient? client, String? baseUrl})
@@ -20,18 +21,44 @@ class AuthService {
   }) async {
     final uri = Uri.parse('$_baseUrl/auth/register');
     try {
-      final request = await _client
-          .postUrl(uri)
-          .timeout(const Duration(seconds: 10));
-      request.headers.contentType = ContentType.json;
-      request.write(
-        jsonEncode({
-          'name': name.trim(),
-          'email': email.trim(),
-          'phone': phone.trim(),
-          'password': password,
-        }),
+      final result = await _post(uri, {
+        'name': name.trim(),
+        'email': email.trim(),
+        'phone': phone.trim(),
+        'password': password,
+      });
+      await _saveToken(result, uri);
+    } finally {
+      _client.close(force: true);
+    }
+  }
+
+  Future<void> login({
+    required String email,
+    required String password,
+  }) async {
+    final uri = Uri.parse('$_baseUrl/auth/login');
+    try {
+      final result = await _post(uri, {
+        'email': email.trim(),
+        'password': password,
+      });
+      await _saveToken(result, uri);
+    } finally {
+      _client.close(force: true);
+    }
+  }
+
+  Future<Map<String, dynamic>> _post(
+    Uri uri,
+    Map<String, String> body,
+  ) async {
+    try {
+      final request = await _client.postUrl(uri).timeout(
+        const Duration(seconds: 10),
       );
+      request.headers.contentType = ContentType.json;
+      request.write(jsonEncode(body));
 
       final response = await request.close().timeout(
         const Duration(seconds: 10),
@@ -42,20 +69,33 @@ class AuthService {
           .timeout(const Duration(seconds: 10));
       final result = jsonDecode(body);
 
-      if (response.statusCode != HttpStatus.created) {
+      final success =
+          response.statusCode == HttpStatus.created ||
+          response.statusCode == HttpStatus.ok;
+      if (!success) {
         final message = result is Map<String, dynamic>
-            ? result['error'] as String? ?? 'Registration failed.'
-            : 'Registration failed.';
+            ? result['error'] as String? ?? 'Authentication failed.'
+            : 'Authentication failed.';
         throw HttpException(message, uri: uri);
       }
+      if (result is! Map<String, dynamic>) {
+        throw const FormatException('The authentication API returned invalid data.');
+      }
+      return result;
     } on SocketException {
       throw Exception(
         'Could not reach the API. Check that the server is running.',
       );
     } on TimeoutException {
-      throw Exception('Registration timed out. Please try again.');
-    } finally {
-      _client.close(force: true);
+      throw Exception('Authentication request timed out. Please try again.');
     }
+  }
+
+  Future<void> _saveToken(Map<String, dynamic> result, Uri uri) async {
+    final token = result['token'];
+    if (token is! String || token.isEmpty) {
+      throw const FormatException('The authentication API did not return a token.');
+    }
+    await AuthSession.saveToken(token);
   }
 }
