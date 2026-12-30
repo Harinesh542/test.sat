@@ -25,7 +25,7 @@ button { cursor: pointer; }
 .brand-mark { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 11px; color: #17372b; background: #a7efc9; font-size: 19px; }
 .brand-light { color: #9dc7b1; font-weight: 500; }
 .side-label { margin: 48px 0 12px 10px; color: #88a394; font-size: 10px; font-weight: 700; letter-spacing: 1.25px; }
-.nav-item { display: flex; align-items: center; gap: 12px; padding: 12px 13px; border-radius: 9px; color: #c7d8ce; font-size: 13px; font-weight: 600; }
+.nav-item { display: flex; align-items: center; gap: 12px; padding: 12px 13px; border-radius: 9px; color: #c7d8ce; font-size: 13px; font-weight: 600; text-decoration: none; }
 .nav-item span { font-size: 17px; }
 .nav-item.active { color: #eafff1; background: #2c5541; }
 .sidebar-note { display: flex; align-items: center; gap: 10px; margin-top: auto; padding: 13px 10px; border: 1px solid #345542; border-radius: 10px; }

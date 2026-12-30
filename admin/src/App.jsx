@@ -152,7 +152,8 @@ function App() {
           <span>electric<span className="brand-light">track</span></span>
         </a>
         <div className="side-label">WORKSPACE</div>
-        <div className="nav-item active"><span>▦</span> Stations</div>
+        <a className="nav-item active" href="#dashboard"><span>▦</span> Dashboard</a>
+        <a className="nav-item" href="#stations"><span>⌖</span> Stations</a>
         <div className="sidebar-note">
           <span className="live-dot" />
           <div><strong>Station network</strong><small>Management console</small></div>
@@ -160,17 +161,17 @@ function App() {
         <div className="sidebar-footer">ELECTRIC TRACK <span>ADMIN</span></div>
       </aside>
 
-      <main className="main-content">
+      <main className="main-content" id="dashboard">
         <header className="topbar">
-          <div className="breadcrumbs">Workspace <span>/</span> Stations</div>
+        <div className="breadcrumbs">Workspace <span>/</span> Dashboard</div>
           <div className="admin-profile"><span className="avatar">ET</span><span>Admin</span></div>
         </header>
 
         <section className="page-heading">
           <div>
-            <div className="eyebrow">NETWORK OVERVIEW</div>
-            <h1>Charging stations</h1>
-            <p>Manage your locations and keep drivers moving.</p>
+            <div className="eyebrow">ELECTRIC TRACK</div>
+            <h1>Dashboard</h1>
+            <p>Overview of your EV charging network.</p>
           </div>
           <button className="secondary-button" onClick={loadStations} disabled={loading}>
             <span aria-hidden="true">↻</span> Refresh
@@ -187,7 +188,7 @@ function App() {
         </section>
 
         <section className="content-grid">
-          <div className="panel station-panel">
+          <div className="panel station-panel" id="stations">
             <div className="panel-heading">
               <div><h2>Station directory</h2><p>Locations visible to EV drivers</p></div>
               <span className="count-pill">{stations.length} total</span>
