@@ -1,4 +1,5 @@
 import 'package:electric_track/models/station.dart';
+import 'package:electric_track/screens/home_screen.dart';
 import 'package:electric_track/screens/login_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -44,5 +45,37 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Enter your name.'), findsOneWidget);
     expect(find.text('Enter a valid email address.'), findsOneWidget);
+  });
+
+  testWidgets('home screen shows station sections and filters search', (
+    tester,
+  ) async {
+    final station = Station.fromJson({
+      '_id': 'station-1',
+      'name': 'Central Charge',
+      'address': 'Main Street',
+      'lat': 12.9,
+      'lng': 77.6,
+      'connectors': [
+        {'type': 'CCS2', 'powerKw': 50, 'available': 2, 'total': 3},
+      ],
+      'pricePerKwh': 18,
+      'status': 'open',
+    });
+
+    await tester.pumpWidget(
+      MaterialApp(home: HomeScreen(loadStations: () async => [station])),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Welcome to Electric Track'), findsOneWidget);
+    expect(find.text('Nearby charging stations'), findsOneWidget);
+    expect(find.text('Popular stations'), findsOneWidget);
+    expect(find.text('Central Charge'), findsNWidgets(2));
+
+    await tester.enterText(find.byType(TextField), 'unknown');
+    await tester.pumpAndSettle();
+    expect(find.text('Central Charge'), findsNothing);
+    expect(find.text('No matching charging stations found.'), findsOneWidget);
   });
 }

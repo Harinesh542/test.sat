@@ -7,7 +7,7 @@ Electric Track is a starter project for discovering EV charging stations. It con
 ```text
 .
 ├── Source-Code/
-│   └── mobile/                 # Flutter Android app: browse and filter stations
+│   └── mobile/                 # Flutter Android app: home, search, and station browsing
 ├── api/
 │   ├── src/
 │   │   ├── models/             # Mongoose station model
