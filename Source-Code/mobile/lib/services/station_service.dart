@@ -5,15 +5,14 @@ import 'dart:io';
 import '../models/station.dart';
 
 class StationService {
-  StationService({
-    HttpClient? client,
-    String? baseUrl,
-  }) : _client = client ?? HttpClient(),
-       _baseUrl = baseUrl ??
-           const String.fromEnvironment(
-             'API_BASE_URL',
-             defaultValue: 'http://10.0.2.2:4000/api',
-           );
+  StationService({HttpClient? client, String? baseUrl})
+    : _client = client ?? HttpClient(),
+      _baseUrl =
+          baseUrl ??
+          const String.fromEnvironment(
+            'API_BASE_URL',
+            defaultValue: 'http://10.0.2.2:4000/api',
+          );
 
   final HttpClient _client;
   final String _baseUrl;
@@ -26,9 +25,10 @@ class StationService {
       final response = await request.close().timeout(
         const Duration(seconds: 10),
       );
-      final body = await utf8.decoder.bind(response).join().timeout(
-        const Duration(seconds: 10),
-      );
+      final body = await utf8.decoder
+          .bind(response)
+          .join()
+          .timeout(const Duration(seconds: 10));
 
       if (response.statusCode != HttpStatus.ok) {
         throw HttpException(
@@ -38,13 +38,14 @@ class StationService {
 
       final decoded = jsonDecode(body);
       if (decoded is! List<dynamic>) {
-        throw const FormatException('The station API returned an invalid response.');
+        throw const FormatException(
+          'The station API returned an invalid response.',
+        );
       }
       return decoded
           .map(
-            (station) => Station.fromJson(
-              Map<String, dynamic>.from(station as Map),
-            ),
+            (station) =>
+                Station.fromJson(Map<String, dynamic>.from(station as Map)),
           )
           .toList();
     } on SocketException catch (error) {

@@ -38,7 +38,10 @@ class _StationListScreenState extends State<StationListScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Electric Track'),
+        title: const Text(
+          'Electric Track',
+          style: TextStyle(fontWeight: FontWeight.w700),
+        ),
         actions: [
           IconButton(
             onPressed: _refresh,
@@ -50,12 +53,12 @@ class _StationListScreenState extends State<StationListScreen> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
             child: TextField(
               controller: _searchController,
               onChanged: (value) => setState(() => _search = value.trim()),
               decoration: const InputDecoration(
-                labelText: 'Search stations',
+                hintText: 'Search stations by name or area',
                 prefixIcon: Icon(Icons.search),
                 border: OutlineInputBorder(),
               ),
@@ -95,7 +98,7 @@ class _StationListScreenState extends State<StationListScreen> {
                 }
 
                 return ListView.builder(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                   itemCount: stations.length,
                   itemBuilder: (context, index) =>
                       StationCard(station: stations[index]),
