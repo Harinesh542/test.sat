@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 
+import 'home_screen.dart';
 import '../services/auth_service.dart';
 
 class RegistrationScreen extends StatefulWidget {
@@ -48,7 +49,10 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
         password: _passwordController.text,
       );
       if (!mounted) return;
-      Navigator.of(context).pop(true);
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute<void>(builder: (_) => const HomeScreen()),
+        (_) => false,
+      );
     } catch (error) {
       if (!mounted) return;
       setState(() {

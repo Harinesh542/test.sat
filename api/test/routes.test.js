@@ -236,3 +236,86 @@ test("station endpoints create, list, edit, and delete stations", async () => {
     Station.findByIdAndUpdate = originals.findByIdAndUpdate;
   }
 });
+
+test("favorite endpoints require login and save stations to the user account", async () => {
+  const originals = {
+    userFindById: User.findById,
+    userFindByIdAndUpdate: User.findByIdAndUpdate,
+    userExists: User.exists,
+    stationExists: Station.exists,
+  };
+  const secret = process.env.JWT_SECRET;
+  process.env.JWT_SECRET = "test-jwt-secret-that-is-at-least-32-characters-long";
+  const userId = "64c13ab08edf48a008793cac";
+  const stationId = "64c13ab08edf48a008793cad";
+  const user = { _id: userId, favorites: [] };
+  const station = {
+    _id: stationId,
+    name: "Central Charge",
+    address: "1 Main Road, Bengaluru",
+  };
+
+  User.findById = () => ({
+    populate: () => ({
+      lean: async () => ({ ...user, favorites: user.favorites.map(() => station) }),
+    }),
+  });
+  User.findByIdAndUpdate = async (_id, update) => {
+    if (update.$addToSet && !user.favorites.includes(update.$addToSet.favorites)) {
+      user.favorites.push(update.$addToSet.favorites);
+    }
+    if (update.$pull) {
+      user.favorites = user.favorites.filter(
+        (favorite) => favorite !== update.$pull.favorites,
+      );
+    }
+    return user;
+  };
+  User.exists = async (filter) => user.favorites.includes(filter.favorites);
+  Station.exists = async (filter) => filter._id === stationId;
+
+  try {
+    const { createAccessToken } = require("../src/utils/tokens");
+    const token = createAccessToken(userId);
+    await withServer(async (baseUrl) => {
+      const unauthorized = await fetch(`${baseUrl}/api/favorites`);
+      assert.equal(unauthorized.status, 401);
+
+      const add = await fetch(`${baseUrl}/api/favorites/${stationId}`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      assert.equal(add.status, 204);
+
+      const status = await fetch(`${baseUrl}/api/favorites/${stationId}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      assert.deepEqual(await status.json(), { favorite: true });
+
+      const list = await fetch(`${baseUrl}/api/favorites`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      assert.equal((await list.json())[0].name, "Central Charge");
+
+      const remove = await fetch(`${baseUrl}/api/favorites/${stationId}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      assert.equal(remove.status, 204);
+      assert.deepEqual(user.favorites, []);
+
+      const invalidId = await fetch(`${baseUrl}/api/favorites/not-an-id`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      assert.equal(invalidId.status, 400);
+    });
+  } finally {
+    User.findById = originals.userFindById;
+    User.findByIdAndUpdate = originals.userFindByIdAndUpdate;
+    User.exists = originals.userExists;
+    Station.exists = originals.stationExists;
+    if (secret === undefined) delete process.env.JWT_SECRET;
+    else process.env.JWT_SECRET = secret;
+  }
+});

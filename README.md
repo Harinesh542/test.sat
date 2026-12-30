@@ -10,8 +10,8 @@ Electric Track is a starter project for discovering EV charging stations. It con
 │   └── mobile/                 # Flutter Android app: home, search, map, favorites
 ├── api/
 │   ├── src/
-│   │   ├── models/             # Mongoose station model
-│   │   ├── routes/             # REST API endpoints
+│   │   ├── models/             # MongoDB users and stations (reviews embedded in stations)
+│   │   ├── routes/             # Auth, stations, reviews, favorites endpoints
 │   │   ├── utils/              # Request validation
 │   │   ├── app.js              # Express middleware and routes
 │   │   └── server.js           # MongoDB connection and HTTP startup
@@ -82,12 +82,25 @@ Requirements: Flutter SDK, Node.js 20+, npm, and Docker Desktop (or a MongoDB se
    Restrict the key to this Android app and the Maps SDK for Android. Do not
    commit the key.
 
+   For an Android debug APK, install Android Studio (which includes JDK 17) or
+   configure JDK 17 as `JAVA_HOME`, then run from `Source-Code/mobile`:
+
+   ```powershell
+   flutter build apk --debug --dart-define=API_BASE_URL=http://10.0.2.2:4000/api
+   ```
+
+   The APK is created at
+   `Source-Code/mobile/build/app/outputs/flutter-apk/app-debug.apk`.
+   Configure a valid Maps SDK API key before installing if you want the map
+   screen to load. Use an HTTPS API URL and your own release signing config for
+   a production APK.
+
 ## API overview
 
 - `GET /api/stations` — list stations; supports `?search=...`, `?connector=CCS2`,
   and `?available=true`.
-- `POST /api/stations` — add a station (used by the admin dashboard).
-- `PATCH /api/stations/:id` — update a station's open/closed/maintenance status.
+- `POST /api/stations` — add a station.
+- `PATCH /api/stations/:id` — update station fields or its open/closed status.
 - `DELETE /api/stations/:id` — remove a station.
 - `POST /api/auth/register` — register with name, email, phone, and password.
 - `POST /api/auth/login` — log in and receive an access token.
@@ -102,6 +115,11 @@ Registration stores a bcrypt password hash. Login returns a seven-day bearer
 token; favorites require that token and the mobile app stores it in Android's
 secure storage. Station-management endpoints are still unauthenticated; add
 role-based authorization before exposing them publicly.
+
+MongoDB stores users in `users` and charging stations in `stations`. Favorites
+are station references on each user; reviews are embedded under their station.
+The React admin uses the station CRUD endpoints to create, edit, and delete
+locations.
 
 Guest station reviews can be submitted without an account. Review names are
 optional and default to "Guest".
