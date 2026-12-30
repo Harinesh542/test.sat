@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'registration_screen.dart';
+
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -10,7 +12,6 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _passwordController = TextEditingController();
-  bool _isSigningUp = false;
   bool _showPassword = false;
 
   @override
@@ -24,18 +25,19 @@ class _LoginScreenState extends State<LoginScreen> {
 
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('Form is valid. Authentication is not connected yet.'),
+        content: Text('Login is not connected to the backend yet.'),
       ),
     );
   }
 
-  void _toggleMode() {
-    setState(() {
-      _isSigningUp = !_isSigningUp;
-      _passwordController.clear();
-      _showPassword = false;
-    });
-    _formKey.currentState?.reset();
+  Future<void> _openRegistration() async {
+    final registered = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(builder: (_) => const RegistrationScreen()),
+    );
+    if (!mounted || registered != true) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Account created. You can now log in.')),
+    );
   }
 
   @override
@@ -62,7 +64,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      _isSigningUp ? 'Create your account' : 'Welcome back',
+                      'Welcome back',
                       textAlign: TextAlign.center,
                       style: const TextStyle(
                         color: navy,
@@ -72,9 +74,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      _isSigningUp
-                          ? 'Sign up to find your next charge.'
-                          : 'Log in to find nearby charging stations.',
+                      'Log in to find nearby charging stations.',
                       textAlign: TextAlign.center,
                       style: TextStyle(color: navy.withValues(alpha: 0.65)),
                     ),
@@ -100,11 +100,9 @@ class _LoginScreenState extends State<LoginScreen> {
                     TextFormField(
                       controller: _passwordController,
                       obscureText: !_showPassword,
-                      textInputAction: _isSigningUp
-                          ? TextInputAction.next
-                          : TextInputAction.done,
+                      textInputAction: TextInputAction.done,
                       onFieldSubmitted: (_) {
-                        if (!_isSigningUp) _submit();
+                        _submit();
                       },
                       decoration: InputDecoration(
                         labelText: 'Password',
@@ -130,40 +128,19 @@ class _LoginScreenState extends State<LoginScreen> {
                         return null;
                       },
                     ),
-                    if (_isSigningUp) ...[
-                      const SizedBox(height: 16),
-                      TextFormField(
-                        obscureText: true,
-                        decoration: const InputDecoration(
-                          labelText: 'Confirm password',
-                          prefixIcon: Icon(Icons.lock_outline),
-                        ),
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Confirm your password.';
-                          }
-                          if (value != _passwordController.text) {
-                            return 'Passwords do not match.';
-                          }
-                          return null;
-                        },
-                      ),
-                    ],
                     const SizedBox(height: 24),
                     SizedBox(
                       height: 52,
                       child: FilledButton(
                         onPressed: _submit,
-                        child: Text(_isSigningUp ? 'Create account' : 'Log in'),
+                        child: const Text('Log in'),
                       ),
                     ),
                     const SizedBox(height: 16),
                     TextButton(
-                      onPressed: _toggleMode,
+                      onPressed: _openRegistration,
                       child: Text(
-                        _isSigningUp
-                            ? 'Already have an account? Log in'
-                            : 'New to Electric Track? Sign up',
+                        'New to Electric Track? Sign up',
                         style: const TextStyle(color: green),
                       ),
                     ),

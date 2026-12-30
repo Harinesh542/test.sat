@@ -43,7 +43,8 @@ Requirements: Flutter SDK, Node.js 20+, npm, and Docker Desktop (or a MongoDB se
    ```
 
    The API listens on `http://localhost:4000`. `GET /health` checks API availability;
-   station endpoints are under `/api/stations`.
+   station endpoints are under `/api/stations`, and mobile registration is
+   `POST /api/auth/register`.
 
 3. Start the admin dashboard in another terminal:
 
@@ -81,10 +82,12 @@ Requirements: Flutter SDK, Node.js 20+, npm, and Docker Desktop (or a MongoDB se
 - `POST /api/stations` — add a station (used by the admin dashboard).
 - `PATCH /api/stations/:id` — update a station's open/closed/maintenance status.
 - `DELETE /api/stations/:id` — remove a station.
+- `POST /api/auth/register` — register with name, email, phone, and password.
 - `GET /health` — service health check.
 
-The dashboard currently has no login/authentication. Add authentication and role-based
-authorization before exposing station-management endpoints publicly.
+Registration stores a bcrypt password hash. Login and dashboard authentication are not
+implemented; add authentication and role-based authorization before exposing
+station-management endpoints publicly.
 
 ## Checks
 

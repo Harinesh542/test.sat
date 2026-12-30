@@ -25,7 +25,7 @@ void main() {
     expect(station.amenities, ['Cafe']);
   });
 
-  testWidgets('login validates email and offers sign-up', (tester) async {
+  testWidgets('login opens the validated registration screen', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: LoginScreen()));
 
     await tester.tap(find.text('Log in'));
@@ -33,8 +33,16 @@ void main() {
     expect(find.text('Enter your email.'), findsOneWidget);
 
     await tester.tap(find.text('New to Electric Track? Sign up'));
-    await tester.pump();
-    expect(find.text('Create account'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.text('Join Electric Track'), findsOneWidget);
+    expect(find.text('Phone number'), findsOneWidget);
     expect(find.text('Confirm password'), findsOneWidget);
+
+    final createButton = find.widgetWithText(FilledButton, 'Create account');
+    await tester.ensureVisible(createButton);
+    await tester.tap(createButton);
+    await tester.pumpAndSettle();
+    expect(find.text('Enter your name.'), findsOneWidget);
+    expect(find.text('Enter a valid email address.'), findsOneWidget);
   });
 }

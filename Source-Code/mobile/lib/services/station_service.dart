@@ -3,16 +3,12 @@ import 'dart:convert';
 import 'dart:io';
 
 import '../models/station.dart';
+import 'api_config.dart';
 
 class StationService {
   StationService({HttpClient? client, String? baseUrl})
     : _client = client ?? HttpClient(),
-      _baseUrl =
-          baseUrl ??
-          const String.fromEnvironment(
-            'API_BASE_URL',
-            defaultValue: 'http://10.0.2.2:4000/api',
-          );
+      _baseUrl = baseUrl ?? apiBaseUrl;
 
   final HttpClient _client;
   final String _baseUrl;
