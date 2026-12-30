@@ -3,7 +3,7 @@ import 'package:electric_track/screens/home_screen.dart';
 import 'package:electric_track/screens/login_screen.dart';
 import 'package:electric_track/screens/search_screen.dart';
 import 'package:electric_track/screens/station_details_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
