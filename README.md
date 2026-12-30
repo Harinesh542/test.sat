@@ -78,7 +78,8 @@ Requirements: Flutter SDK, Node.js 20+, npm, and Docker Desktop (or a MongoDB se
    Use HTTPS and a production API URL for release builds.
 
    For the Google Maps screen, add `MAPS_API_KEY=your-restricted-key` to your
-   user Gradle properties file at `%USERPROFILE%\.gradle\gradle.properties`.
+   user Gradle properties file at `%USERPROFILE%\.gradle\gradle.properties`
+   (create the file if it does not exist).
    Restrict the key to this Android app and the Maps SDK for Android. Do not
    commit the key.
 
@@ -98,9 +99,13 @@ Requirements: Flutter SDK, Node.js 20+, npm, and Docker Desktop (or a MongoDB se
   and `comment`.
 - `GET /health` — service health check.
 
-Registration stores a bcrypt password hash. Favorites require the mobile app's
-bearer token. Station-management endpoints are still unauthenticated; add
+Registration stores a bcrypt password hash. Login returns a seven-day bearer
+token; favorites require that token and the mobile app stores it in Android's
+secure storage. Station-management endpoints are still unauthenticated; add
 role-based authorization before exposing them publicly.
+
+Guest station reviews can be submitted without an account. Review names are
+optional and default to "Guest".
 
 Stations can include an `openingHours` string (for example, `"Open 24 hours"` or
 `"06:00-23:00"`) and a `userNotes` string array; older records display "Hours not

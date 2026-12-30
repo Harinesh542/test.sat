@@ -22,3 +22,11 @@ test("rejects invalid rating and empty review", () => {
   assert.equal(result.data, undefined);
   assert.equal(result.errors.length, 2);
 });
+
+test("rejects an overlong review", () => {
+  const result = normalizeReview({
+    rating: 3,
+    comment: "x".repeat(1001),
+  });
+  assert.ok(result.errors.some((error) => error.includes("1000 characters")));
+});

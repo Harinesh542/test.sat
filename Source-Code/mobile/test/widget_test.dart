@@ -228,4 +228,32 @@ void main() {
     expect(find.text('Type 2 Slow'), findsOneWidget);
     expect(find.text('CHAdeMO Fast'), findsNothing);
   });
+
+  test('station model reads guest reviews', () {
+    final station = Station.fromJson({
+      '_id': 'station-reviews',
+      'name': 'Review Station',
+      'address': 'Main Road, Bengaluru',
+      'lat': 12.9,
+      'lng': 77.6,
+      'connectors': [
+        {'type': 'CCS2', 'powerKw': 50, 'available': 1, 'total': 1},
+      ],
+      'pricePerKwh': 18,
+      'status': 'open',
+      'reviews': [
+        {
+          '_id': 'review-1',
+          'author': 'Guest',
+          'rating': 4,
+          'comment': 'Easy to use.',
+          'createdAt': '2026-12-30T10:00:00.000Z',
+        },
+      ],
+    });
+
+    expect(station.reviews.single.author, 'Guest');
+    expect(station.reviews.single.rating, 4);
+    expect(station.reviews.single.comment, 'Easy to use.');
+  });
 }
