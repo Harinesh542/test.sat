@@ -270,7 +270,11 @@ class _ReviewForm extends StatelessWidget {
               child: Text('${index + 1} star${index == 0 ? '' : 's'}'),
             ),
           ),
-          onChanged: saving ? null : onRatingChanged,
+          onChanged: saving
+              ? null
+              : (value) {
+                  if (value != null) onRatingChanged(value);
+                },
         ),
         const SizedBox(height: 12),
         TextField(

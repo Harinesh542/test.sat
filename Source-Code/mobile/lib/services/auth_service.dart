@@ -46,22 +46,25 @@ class AuthService {
     }
   }
 
-  Future<Map<String, dynamic>> _post(Uri uri, Map<String, String> body) async {
+  Future<Map<String, dynamic>> _post(
+    Uri uri,
+    Map<String, String> requestBody,
+  ) async {
     try {
       final request = await _client
           .postUrl(uri)
           .timeout(const Duration(seconds: 10));
       request.headers.contentType = ContentType.json;
-      request.write(jsonEncode(body));
+      request.write(jsonEncode(requestBody));
 
       final response = await request.close().timeout(
         const Duration(seconds: 10),
       );
-      final body = await utf8.decoder
+      final responseBody = await utf8.decoder
           .bind(response)
           .join()
           .timeout(const Duration(seconds: 10));
-      final result = jsonDecode(body);
+      final result = jsonDecode(responseBody);
 
       final success =
           response.statusCode == HttpStatus.created ||
