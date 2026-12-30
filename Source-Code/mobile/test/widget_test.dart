@@ -1,30 +1,25 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
+import 'package:electric_track/models/station.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
-
-import 'package:electric_track/main.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  test('parses station connectors and sums available ports', () {
+    final station = Station.fromJson({
+      '_id': 'station-1',
+      'name': 'City Center',
+      'address': '1 Main Street',
+      'lat': 12.9,
+      'lng': 77.6,
+      'connectors': [
+        {'type': 'CCS2', 'powerKw': 50, 'available': 2, 'total': 3},
+        {'type': 'Type 2', 'powerKw': 22, 'available': 1, 'total': 1},
+      ],
+      'pricePerKwh': 18,
+      'status': 'open',
+      'amenities': ['Cafe'],
+    });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(station.availablePorts, 3);
+    expect(station.connectors.first.powerKw, 50);
+    expect(station.amenities, ['Cafe']);
   });
 }
