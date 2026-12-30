@@ -56,21 +56,49 @@ router.post("/", async (request, response, next) => {
 
 router.patch("/:id", async (request, response, next) => {
   try {
-    const { status } = request.body;
-    if (!["open", "closed", "maintenance"].includes(status)) {
-      return response.status(400).json({
-        error: "Status must be open, closed, or maintenance.",
-      });
+    if (
+      !request.body ||
+      typeof request.body !== "object" ||
+      Array.isArray(request.body)
+    ) {
+      return response.status(400).json({ error: "Request body must be an object." });
     }
 
-    const station = await Station.findByIdAndUpdate(
-      request.params.id,
-      { status },
-      { new: true, runValidators: true },
+    const allowedFields = [
+      "name",
+      "address",
+      "lat",
+      "lng",
+      "connectors",
+      "pricePerKwh",
+      "openingHours",
+      "status",
+      "amenities",
+      "userNotes",
+    ];
+    const updates = Object.fromEntries(
+      Object.entries(request.body).filter(([key]) => allowedFields.includes(key)),
     );
+    if (
+      Object.keys(updates).length === 0 ||
+      Object.keys(updates).length !== Object.keys(request.body).length
+    ) {
+      return response.status(400).json({ error: "No valid station fields to update." });
+    }
+
+    const station = await Station.findById(request.params.id);
     if (!station) {
       return response.status(404).json({ error: "Station not found." });
     }
+
+    const current = station.toObject();
+    const errors = validateStationInput({ ...current, ...updates });
+    if (errors.length) {
+      return response.status(400).json({ error: errors.join(" ") });
+    }
+
+    Object.assign(station, updates);
+    await station.save();
     return response.json(station);
   } catch (error) {
     return next(error);

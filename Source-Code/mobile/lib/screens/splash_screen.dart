@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../services/auth_session.dart';
+import 'home_screen.dart';
 import 'login_screen.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -23,12 +25,17 @@ class _SplashScreenState extends State<SplashScreen>
       upperBound: 1,
     )..repeat(reverse: true);
 
-    Future<void>.delayed(const Duration(seconds: 2), () {
-      if (!mounted) return;
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(builder: (_) => const LoginScreen()),
-      );
-    });
+    Future<void>.delayed(const Duration(seconds: 2), _continue);
+  }
+
+  Future<void> _continue() async {
+    final token = await AuthSession.readToken();
+    if (!mounted) return;
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute<void>(
+        builder: (_) => token == null ? const LoginScreen() : const HomeScreen(),
+      ),
+    );
   }
 
   @override

@@ -31,7 +31,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
       _refresh();
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(this.context).showSnackBar(
+      ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(error.toString().replaceFirst('Exception: ', '')),
         ),

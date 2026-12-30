@@ -41,6 +41,7 @@ function App() {
   const [error, setError] = useState("");
   const [form, setForm] = useState(initialForm);
   const [saving, setSaving] = useState(false);
+  const [editingStation, setEditingStation] = useState(null);
 
   const loadStations = useCallback(async () => {
     setLoading(true);
@@ -84,11 +85,42 @@ function App() {
     setForm((current) => ({ ...current, [event.target.name]: event.target.value }));
   }
 
-  async function createStation(event) {
+  function startEditing(station) {
+    const connector = station.connectors[0];
+    setEditingStation(station);
+    setForm({
+      name: station.name,
+      address: station.address,
+      openingHours: station.openingHours || "Hours not provided",
+      userNotes: (station.userNotes || []).join("\n"),
+      lat: String(station.lat),
+      lng: String(station.lng),
+      type: connector.type,
+      powerKw: String(connector.powerKw),
+      total: String(connector.total),
+      pricePerKwh: String(station.pricePerKwh),
+    });
+    setError("");
+  }
+
+  function cancelEditing() {
+    setEditingStation(null);
+    setForm(initialForm);
+  }
+
+  async function saveStation(event) {
     event.preventDefault();
     setSaving(true);
     setError("");
     const total = Number(form.total);
+    const firstConnector = {
+      type: form.type.trim(),
+      powerKw: Number(form.powerKw),
+      available: editingStation
+        ? Math.min(editingStation.connectors[0].available, total)
+        : total,
+      total,
+    };
     const station = {
       name: form.name.trim(),
       address: form.address.trim(),
@@ -99,25 +131,21 @@ function App() {
         .filter(Boolean),
       lat: Number(form.lat),
       lng: Number(form.lng),
-      connectors: [
-        {
-          type: form.type.trim(),
-          powerKw: Number(form.powerKw),
-          available: total,
-          total,
-        },
-      ],
+      connectors: editingStation
+        ? [firstConnector, ...editingStation.connectors.slice(1)]
+        : [firstConnector],
       pricePerKwh: Number(form.pricePerKwh),
-      status: "open",
-      amenities: [],
     };
 
     try {
-      await apiRequest("/stations", {
-        method: "POST",
-        body: JSON.stringify(station),
-      });
-      setForm(initialForm);
+      await apiRequest(
+        editingStation ? `/stations/${editingStation._id}` : "/stations",
+        {
+          method: editingStation ? "PATCH" : "POST",
+          body: JSON.stringify(station),
+        },
+      );
+      cancelEditing();
       await loadStations();
     } catch (requestError) {
       setError(requestError.message);
@@ -210,6 +238,7 @@ function App() {
                   <StationRow
                     key={station._id}
                     station={station}
+                    onEdit={() => startEditing(station)}
                     onToggle={() => updateStatus(station)}
                     onDelete={() => deleteStation(station)}
                   />
@@ -220,10 +249,13 @@ function App() {
 
           <div className="panel add-panel">
             <div className="panel-heading">
-              <div><h2>Add a station</h2><p>Enter the location and charger details</p></div>
+              <div>
+                <h2>{editingStation ? "Edit station" : "Add a station"}</h2>
+                <p>{editingStation ? "Update this location" : "Enter the location and charger details"}</p>
+              </div>
               <span className="add-icon">+</span>
             </div>
-            <form onSubmit={createStation} className="station-form">
+            <form onSubmit={saveStation} className="station-form">
               <label>Station name<input name="name" value={form.name} onChange={updateForm} placeholder="e.g. Central Plaza Hub" required maxLength="120" /></label>
               <label>Street address<input name="address" value={form.address} onChange={updateForm} placeholder="Street, city" required maxLength="300" /></label>
               <label>Available hours<input name="openingHours" value={form.openingHours} onChange={updateForm} placeholder="e.g. Open 24 hours" required maxLength="100" /></label>
@@ -241,8 +273,18 @@ function App() {
                 <label>Price per kWh<input name="pricePerKwh" type="number" min="0" step="0.01" value={form.pricePerKwh} onChange={updateForm} required /></label>
               </div>
               <button className="primary-button" type="submit" disabled={saving}>
-                {saving ? "Saving station…" : "＋  Add station"}
+                {saving ? "Saving station…" : editingStation ? "Save changes" : "＋  Add station"}
               </button>
+              {editingStation && (
+                <button
+                  className="secondary-button"
+                  type="button"
+                  onClick={cancelEditing}
+                  disabled={saving}
+                >
+                  Cancel edit
+                </button>
+              )}
             </form>
           </div>
         </section>
@@ -262,7 +304,7 @@ function StatCard({ label, value, icon, tone }) {
   );
 }
 
-function StationRow({ station, onToggle, onDelete }) {
+function StationRow({ station, onEdit, onToggle, onDelete }) {
   const connectors = station.connectors
     .map((connector) => `${connector.type} · ${connector.powerKw} kW`)
     .join(", ");
@@ -280,6 +322,7 @@ function StationRow({ station, onToggle, onDelete }) {
         <div className="station-meta">{connectors} <span>·</span> {available} ports available</div>
       </div>
       <div className="row-actions">
+        <button className="text-button" onClick={onEdit}>Edit</button>
         <button className="text-button" onClick={onToggle}>
           {station.status === "open" ? "Close" : "Open"}
         </button>

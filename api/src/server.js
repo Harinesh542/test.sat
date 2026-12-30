@@ -10,12 +10,17 @@ async function start() {
     throw new Error("Set JWT_SECRET to a random secret of at least 32 characters.");
   }
   await mongoose.connect(mongoUri);
-  app.listen(port, () => {
+  const server = app.listen(port, () => {
     console.log(`Electric Track API listening on http://localhost:${port}`);
+  });
+  return server;
+}
+
+if (require.main === module) {
+  start().catch((error) => {
+    console.error("Could not start the API. Check that MongoDB is reachable.", error);
+    process.exitCode = 1;
   });
 }
 
-start().catch((error) => {
-  console.error("Could not start the API. Check that MongoDB is reachable.", error);
-  process.exitCode = 1;
-});
+module.exports = { start };
