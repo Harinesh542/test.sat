@@ -56,7 +56,7 @@ router.post("/login", async (request, response, next) => {
       ? request.body.identifier.trim()
       : typeof request.body?.email === "string"
         ? request.body.email.trim()
-      : "";
+        : "";
   const password =
     typeof request.body?.password === "string" ? request.body.password : "";
 
