@@ -91,9 +91,11 @@ h1 { font: 800 28px Manrope, sans-serif; letter-spacing: -.9px; }
 .add-icon { display: grid; width: 28px; height: 28px; place-items: center; border-radius: 8px; color: #328158; background: #e9f5ed; font-size: 20px; }
 .station-form { display: grid; gap: 12px; padding: 18px; }
 .station-form label { display: grid; min-width: 0; gap: 6px; color: #66746b; font-size: 10px; font-weight: 600; }
-.station-form input { width: 100%; min-width: 0; height: 36px; padding: 0 10px; border: 1px solid #e3e9e5; border-radius: 7px; outline: none; color: #26352c; background: #fff; font-size: 11px; }
-.station-form input:focus { border-color: #74b28d; box-shadow: 0 0 0 3px #e8f5ed; }
-.station-form input::placeholder { color: #b3bcb6; }
+.station-form input, .station-form textarea { width: 100%; min-width: 0; padding: 0 10px; border: 1px solid #e3e9e5; border-radius: 7px; outline: none; color: #26352c; background: #fff; font-size: 11px; }
+.station-form input { height: 36px; }
+.station-form textarea { padding-top: 9px; resize: vertical; }
+.station-form input:focus, .station-form textarea:focus { border-color: #74b28d; box-shadow: 0 0 0 3px #e8f5ed; }
+.station-form input::placeholder, .station-form textarea::placeholder { color: #b3bcb6; }
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .primary-button { height: 39px; margin-top: 3px; border: 0; border-radius: 8px; color: #fff; background: #28764e; font-size: 11px; font-weight: 700; }
 .primary-button:hover { background: #1f6541; }

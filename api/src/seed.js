@@ -16,6 +16,7 @@ const sampleStations = [
     openingHours: "Open 24 hours",
     status: "open",
     amenities: ["Cafe", "Restroom"],
+    userNotes: ["Sample note: chargers are near the main entrance."],
   },
   {
     name: "Riverside Mall",

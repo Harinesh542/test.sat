@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/station.dart';
+import '../screens/station_details_screen.dart';
 
 class StationCard extends StatelessWidget {
   const StationCard({super.key, required this.station});
@@ -17,58 +18,69 @@ class StationCard extends StatelessWidget {
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    station.name,
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      color: colorScheme.secondary,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => StationDetailsScreen(station: station),
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      station.name,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        color: colorScheme.secondary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    station.status.toUpperCase(),
+                    style: TextStyle(
+                      color: isOpen ? colorScheme.primary : colorScheme.error,
+                      fontSize: 11,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                ),
-                Text(
-                  station.status.toUpperCase(),
-                  style: TextStyle(
-                    color: isOpen ? colorScheme.primary : colorScheme.error,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            _StationDetail(
-              icon: Icons.location_on_outlined,
-              text: station.address,
-            ),
-            const SizedBox(height: 10),
-            _StationDetail(
-              icon: Icons.ev_station_outlined,
-              text: connectorTypes,
-            ),
-            const SizedBox(height: 8),
-            _StationDetail(
-              icon: Icons.payments_outlined,
-              text: '${station.pricePerKwh.toStringAsFixed(2)} per kWh',
-            ),
-            const SizedBox(height: 8),
-            _StationDetail(icon: Icons.access_time, text: station.openingHours),
-            const SizedBox(height: 8),
-            Text(
-              '${station.availablePorts} charging ports available',
-              style: TextStyle(
-                color: colorScheme.primary,
-                fontWeight: FontWeight.w600,
+                ],
               ),
-            ),
-          ],
+              const SizedBox(height: 4),
+              _StationDetail(
+                icon: Icons.location_on_outlined,
+                text: station.address,
+              ),
+              const SizedBox(height: 10),
+              _StationDetail(
+                icon: Icons.ev_station_outlined,
+                text: connectorTypes,
+              ),
+              const SizedBox(height: 8),
+              _StationDetail(
+                icon: Icons.payments_outlined,
+                text: '${station.pricePerKwh.toStringAsFixed(2)} per kWh',
+              ),
+              const SizedBox(height: 8),
+              _StationDetail(
+                icon: Icons.access_time,
+                text: station.openingHours,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                '${station.availablePorts} charging ports available',
+                style: TextStyle(
+                  color: colorScheme.primary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

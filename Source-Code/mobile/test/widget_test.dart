@@ -2,6 +2,7 @@ import 'package:electric_track/models/station.dart';
 import 'package:electric_track/screens/home_screen.dart';
 import 'package:electric_track/screens/login_screen.dart';
 import 'package:electric_track/screens/search_screen.dart';
+import 'package:electric_track/screens/station_details_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -26,6 +27,7 @@ void main() {
     expect(station.connectors.first.powerKw, 50);
     expect(station.amenities, ['Cafe']);
     expect(station.openingHours, 'Hours not provided');
+    expect(station.userNotes, isEmpty);
   });
 
   testWidgets('login opens the validated registration screen', (tester) async {
@@ -94,6 +96,7 @@ void main() {
       'pricePerKwh': 18,
       'openingHours': '09:00-18:00',
       'status': 'open',
+      'userNotes': ['Charger is easy to find.'],
     });
 
     await tester.pumpWidget(
@@ -110,5 +113,12 @@ void main() {
     await tester.enterText(find.byType(TextField), '12.9, 77.6');
     await tester.pumpAndSettle();
     expect(find.text('Central Charge'), findsOneWidget);
+
+    await tester.tap(find.text('Central Charge'));
+    await tester.pumpAndSettle();
+    expect(find.byType(StationDetailsScreen), findsOneWidget);
+    expect(find.text('Full address'), findsOneWidget);
+    expect(find.text('CCS2 · 50 kW'), findsOneWidget);
+    expect(find.text('Charger is easy to find.'), findsOneWidget);
   });
 }

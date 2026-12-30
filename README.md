@@ -90,7 +90,8 @@ implemented; add authentication and role-based authorization before exposing
 station-management endpoints publicly.
 
 Stations can include an `openingHours` string (for example, `"Open 24 hours"` or
-`"06:00-23:00"`); older records display "Hours not provided".
+`"06:00-23:00"`) and a `userNotes` string array; older records display "Hours not
+provided" and "No user notes yet".
 
 ## Checks
 

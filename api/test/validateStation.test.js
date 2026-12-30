@@ -41,3 +41,15 @@ test("validates provided opening hours", () => {
     ),
   );
 });
+
+test("validates station user notes", () => {
+  assert.deepEqual(
+    validateStationInput({ ...validStation, userNotes: ["Easy to find."] }),
+    [],
+  );
+  assert.ok(
+    validateStationInput({ ...validStation, userNotes: ["x".repeat(501)] }).some(
+      (error) => error.includes("User notes"),
+    ),
+  );
+});
