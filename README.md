@@ -89,6 +89,9 @@ Registration stores a bcrypt password hash. Login and dashboard authentication a
 implemented; add authentication and role-based authorization before exposing
 station-management endpoints publicly.
 
+Stations can include an `openingHours` string (for example, `"Open 24 hours"` or
+`"06:00-23:00"`); older records display "Hours not provided".
+
 ## Checks
 
 ```powershell

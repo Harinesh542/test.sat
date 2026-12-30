@@ -25,6 +25,12 @@ const stationSchema = new mongoose.Schema(
       },
     },
     pricePerKwh: { type: Number, required: true, min: 0 },
+    openingHours: {
+      type: String,
+      trim: true,
+      maxlength: 100,
+      default: "Hours not provided",
+    },
     status: {
       type: String,
       enum: ["open", "closed", "maintenance"],

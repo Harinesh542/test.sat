@@ -25,6 +25,7 @@ async function apiRequest(path, options = {}) {
 const initialForm = {
   name: "",
   address: "",
+  openingHours: "",
   lat: "12.9716",
   lng: "77.5946",
   type: "CCS2",
@@ -90,6 +91,7 @@ function App() {
     const station = {
       name: form.name.trim(),
       address: form.address.trim(),
+      openingHours: form.openingHours.trim(),
       lat: Number(form.lat),
       lng: Number(form.lng),
       connectors: [
@@ -219,6 +221,7 @@ function App() {
             <form onSubmit={createStation} className="station-form">
               <label>Station name<input name="name" value={form.name} onChange={updateForm} placeholder="e.g. Central Plaza Hub" required maxLength="120" /></label>
               <label>Street address<input name="address" value={form.address} onChange={updateForm} placeholder="Street, city" required maxLength="300" /></label>
+              <label>Available hours<input name="openingHours" value={form.openingHours} onChange={updateForm} placeholder="e.g. Open 24 hours" required maxLength="100" /></label>
               <div className="form-row">
                 <label>Latitude<input name="lat" type="number" min="-90" max="90" step="any" value={form.lat} onChange={updateForm} required /></label>
                 <label>Longitude<input name="lng" type="number" min="-180" max="180" step="any" value={form.lng} onChange={updateForm} required /></label>

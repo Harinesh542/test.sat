@@ -22,6 +22,12 @@ function validateStationInput(input) {
   if (typeof input.pricePerKwh !== "number" || input.pricePerKwh < 0) {
     errors.push("Price per kWh must be a non-negative number.");
   }
+  if (
+    input.openingHours !== undefined &&
+    (typeof input.openingHours !== "string" || input.openingHours.length > 100)
+  ) {
+    errors.push("Opening hours must be a string of at most 100 characters.");
+  }
   if (input.status !== undefined && !stationStatuses.includes(input.status)) {
     errors.push("Status must be open, closed, or maintenance.");
   }

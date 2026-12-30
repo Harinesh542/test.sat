@@ -25,6 +25,7 @@ void main() {
     expect(station.availablePorts, 3);
     expect(station.connectors.first.powerKw, 50);
     expect(station.amenities, ['Cafe']);
+    expect(station.openingHours, 'Hours not provided');
   });
 
   testWidgets('login opens the validated registration screen', (tester) async {
@@ -61,6 +62,7 @@ void main() {
         {'type': 'CCS2', 'powerKw': 50, 'available': 2, 'total': 3},
       ],
       'pricePerKwh': 18,
+      'openingHours': '09:00-18:00',
       'status': 'open',
     });
 
@@ -101,6 +103,8 @@ void main() {
     await tester.enterText(find.byType(TextField), 'Bengaluru');
     await tester.pumpAndSettle();
     expect(find.text('Central Charge'), findsOneWidget);
+    expect(find.text('09:00-18:00'), findsOneWidget);
+    expect(find.text('18.00 per kWh'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), '12.9, 77.6');
     await tester.pumpAndSettle();

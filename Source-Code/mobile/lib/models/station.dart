@@ -7,6 +7,7 @@ class Station {
     required this.lng,
     required this.connectors,
     required this.pricePerKwh,
+    required this.openingHours,
     required this.status,
     required this.amenities,
   });
@@ -18,6 +19,7 @@ class Station {
   final double lng;
   final List<StationConnector> connectors;
   final double pricePerKwh;
+  final String openingHours;
   final String status;
   final List<String> amenities;
 
@@ -39,6 +41,7 @@ class Station {
           )
           .toList(),
       pricePerKwh: (json['pricePerKwh'] as num).toDouble(),
+      openingHours: json['openingHours'] as String? ?? 'Hours not provided',
       status: json['status'] as String,
       amenities: (json['amenities'] as List<dynamic>? ?? const [])
           .map((amenity) => amenity as String)

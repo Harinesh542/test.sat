@@ -10,9 +10,10 @@ class StationCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final statusColor = station.status == 'open'
-        ? colorScheme.primary
-        : colorScheme.secondary;
+    final isOpen = station.status == 'open';
+    final connectorTypes = station.connectors
+        .map((connector) => '${connector.type} (${connector.powerKw} kW)')
+        .join(', ');
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
@@ -32,46 +33,70 @@ class StationCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                Icon(Icons.ev_station_rounded, color: colorScheme.primary),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Text(
-              station.address,
-              style: TextStyle(
-                color: colorScheme.secondary.withValues(alpha: 0.7),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Icon(Icons.bolt, size: 18, color: colorScheme.primary),
-                const SizedBox(width: 4),
                 Text(
-                  '${station.availablePorts} available · '
-                  '${station.pricePerKwh.toStringAsFixed(2)} per kWh',
-                  style: TextStyle(color: colorScheme.secondary),
+                  station.status.toUpperCase(),
+                  style: TextStyle(
+                    color: isOpen ? colorScheme.primary : colorScheme.error,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ],
             ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              children: station.connectors
-                  .map(
-                    (connector) => Chip(
-                      label: Text('${connector.type} ${connector.powerKw} kW'),
-                    ),
-                  )
-                  .toList(),
+            const SizedBox(height: 4),
+            _StationDetail(
+              icon: Icons.location_on_outlined,
+              text: station.address,
             ),
+            const SizedBox(height: 10),
+            _StationDetail(
+              icon: Icons.ev_station_outlined,
+              text: connectorTypes,
+            ),
+            const SizedBox(height: 8),
+            _StationDetail(
+              icon: Icons.payments_outlined,
+              text: '${station.pricePerKwh.toStringAsFixed(2)} per kWh',
+            ),
+            const SizedBox(height: 8),
+            _StationDetail(
+              icon: Icons.access_time,
+              text: station.openingHours,
+            ),
+            const SizedBox(height: 8),
             Text(
-              station.status.toUpperCase(),
-              style: TextStyle(color: statusColor, fontWeight: FontWeight.bold),
+              '${station.availablePorts} charging ports available',
+              style: TextStyle(
+                color: colorScheme.primary,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _StationDetail extends StatelessWidget {
+  const _StationDetail({required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(
+          icon,
+          size: 18,
+          color: Theme.of(context).colorScheme.primary,
+        ),
+        const SizedBox(width: 8),
+        Expanded(child: Text(text)),
+      ],
     );
   }
 }
