@@ -159,7 +159,7 @@ void main() {
         name: 'Type 2 Slow',
         address: 'Lake Road, Chennai',
         connector: 'Type 2',
-        power: 7,
+        power: 3,
       ),
       makeStation(
         id: 'chademo',
@@ -193,6 +193,39 @@ void main() {
     await tester.tap(find.text('Bengaluru').last);
     await tester.pumpAndSettle();
     expect(find.text('CCS Rapid'), findsOneWidget);
+    expect(find.text('CHAdeMO Fast'), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('connector-filter')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Type 2').last);
+    await tester.pumpAndSettle();
+    expect(find.text('No matching stations found.'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('speed-filter')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('All speeds').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('city-filter')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('All cities').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Type 2 Slow'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('connector-filter')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('CHAdeMO').last);
+    await tester.pumpAndSettle();
+    expect(find.text('CHAdeMO Fast'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('connector-filter')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('All connectors').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('speed-filter')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Slow (<7 kW)').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Type 2 Slow'), findsOneWidget);
     expect(find.text('CHAdeMO Fast'), findsNothing);
   });
 }

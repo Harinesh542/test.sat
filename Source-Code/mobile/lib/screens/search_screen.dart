@@ -68,11 +68,11 @@ class _SearchScreenState extends State<SearchScreen> {
       );
       switch (_connectorFilter) {
         case 'Type 2':
-          return type == 'type2';
+          return type.contains('type2');
         case 'CCS':
-          return type.startsWith('ccs');
+          return type.contains('ccs');
         case 'CHAdeMO':
-          return type.startsWith('chademo');
+          return type.contains('chademo');
         default:
           return true;
       }
@@ -84,10 +84,10 @@ class _SearchScreenState extends State<SearchScreen> {
     return station.connectors.any((connector) {
       final power = connector.powerKw;
       switch (_speedFilter) {
-        case 'Slow (up to 7 kW)':
-          return power <= 7;
+        case 'Slow (<7 kW)':
+          return power < 7;
         case 'Fast (7-22 kW)':
-          return power > 7 && power <= 22;
+          return power >= 7 && power <= 22;
         case 'Rapid (over 22 kW)':
           return power > 22;
         default:
@@ -108,12 +108,13 @@ class _SearchScreenState extends State<SearchScreen> {
         future: _stations,
         builder: (context, snapshot) {
           final stations = snapshot.data ?? const <Station>[];
-          final cities = stations
-              .map((station) => station.city)
-              .where((city) => city.isNotEmpty)
-              .toSet()
-              .toList()
-            ..sort();
+          final cities =
+              stations
+                  .map((station) => station.city)
+                  .where((city) => city.isNotEmpty)
+                  .toSet()
+                  .toList()
+                ..sort();
           final matches = stations
               .where(
                 (station) =>
@@ -148,8 +149,7 @@ class _SearchScreenState extends State<SearchScreen> {
                   ),
                 ),
               ),
-              if (snapshot.hasData && cities.isNotEmpty)
-                _buildFilters(cities),
+              if (snapshot.hasData && cities.isNotEmpty) _buildFilters(cities),
               Expanded(child: _buildResults(snapshot, matches)),
             ],
           );
@@ -178,10 +178,7 @@ class _SearchScreenState extends State<SearchScreen> {
                     ),
                     DropdownMenuItem(value: 'Type 2', child: Text('Type 2')),
                     DropdownMenuItem(value: 'CCS', child: Text('CCS')),
-                    DropdownMenuItem(
-                      value: 'CHAdeMO',
-                      child: Text('CHAdeMO'),
-                    ),
+                    DropdownMenuItem(value: 'CHAdeMO', child: Text('CHAdeMO')),
                   ],
                   onChanged: (value) {
                     if (value != null) {
@@ -203,8 +200,8 @@ class _SearchScreenState extends State<SearchScreen> {
                       child: Text(_allSpeeds),
                     ),
                     DropdownMenuItem(
-                      value: 'Slow (up to 7 kW)',
-                      child: Text('Slow (up to 7 kW)'),
+                      value: 'Slow (<7 kW)',
+                      child: Text('Slow (<7 kW)'),
                     ),
                     DropdownMenuItem(
                       value: 'Fast (7-22 kW)',
@@ -272,7 +269,8 @@ class _SearchScreenState extends State<SearchScreen> {
       );
     }
 
-    final hasFilters = _query.isNotEmpty ||
+    final hasFilters =
+        _query.isNotEmpty ||
         _connectorFilter != _allConnectors ||
         _speedFilter != _allSpeeds ||
         _cityFilter != _allCities;

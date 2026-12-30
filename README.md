@@ -93,6 +93,11 @@ Stations can include an `openingHours` string (for example, `"Open 24 hours"` or
 `"06:00-23:00"`) and a `userNotes` string array; older records display "Hours not
 provided" and "No user notes yet".
 
+The mobile station search supports Type 2, CCS (including CCS2), and CHAdeMO
+connector filters, speed filters (slow below 7 kW, fast 7-22 kW, rapid above
+22 kW), and a city selector based on the final comma-separated part of each
+station address.
+
 ## Checks
 
 ```powershell
