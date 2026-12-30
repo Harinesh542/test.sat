@@ -24,9 +24,11 @@ function validateStationInput(input) {
   }
   if (
     input.openingHours !== undefined &&
-    (typeof input.openingHours !== "string" || input.openingHours.length > 100)
+    (typeof input.openingHours !== "string" ||
+      !input.openingHours.trim() ||
+      input.openingHours.length > 100)
   ) {
-    errors.push("Opening hours must be a string of at most 100 characters.");
+    errors.push("Opening hours must be non-empty and at most 100 characters.");
   }
   if (input.status !== undefined && !stationStatuses.includes(input.status)) {
     errors.push("Status must be open, closed, or maintenance.");

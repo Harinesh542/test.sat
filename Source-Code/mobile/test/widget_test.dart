@@ -18,6 +18,7 @@ void main() {
         {'type': 'Type 2', 'powerKw': 22, 'available': 1, 'total': 1},
       ],
       'pricePerKwh': 18,
+      'openingHours': '09:00-18:00',
       'status': 'open',
       'amenities': ['Cafe'],
     });
@@ -25,7 +26,7 @@ void main() {
     expect(station.availablePorts, 3);
     expect(station.connectors.first.powerKw, 50);
     expect(station.amenities, ['Cafe']);
-    expect(station.openingHours, 'Hours not provided');
+    expect(station.openingHours, '09:00-18:00');
   });
 
   testWidgets('login opens the validated registration screen', (tester) async {
@@ -92,6 +93,7 @@ void main() {
         {'type': 'CCS2', 'powerKw': 50, 'available': 2, 'total': 3},
       ],
       'pricePerKwh': 18,
+      'openingHours': '09:00-18:00',
       'status': 'open',
     });
 

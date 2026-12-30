@@ -29,3 +29,15 @@ test("rejects out-of-range coordinates and invalid connector availability", () =
 test("rejects a missing station object", () => {
   assert.deepEqual(validateStationInput(null), ["Request body must be a station object."]);
 });
+
+test("validates provided opening hours", () => {
+  assert.deepEqual(
+    validateStationInput({ ...validStation, openingHours: "Open 24 hours" }),
+    [],
+  );
+  assert.ok(
+    validateStationInput({ ...validStation, openingHours: " " }).some((error) =>
+      error.includes("Opening hours"),
+    ),
+  );
+});
