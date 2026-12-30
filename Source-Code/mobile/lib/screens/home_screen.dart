@@ -91,9 +91,7 @@ class _HomeScreenState extends State<HomeScreen> {
               TextField(
                 readOnly: true,
                 onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const SearchScreen(),
-                  ),
+                  MaterialPageRoute<void>(builder: (_) => const SearchScreen()),
                 ),
                 decoration: const InputDecoration(
                   hintText: 'Search stations, cities, or locations',

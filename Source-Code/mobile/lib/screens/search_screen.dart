@@ -106,11 +106,11 @@ class _SearchScreenState extends State<SearchScreen> {
                   );
                 }
 
-                final matches = (snapshot.data ?? [])
-                    .where(_matches)
-                    .toList();
+                final matches = (snapshot.data ?? []).where(_matches).toList();
                 if (matches.isEmpty) {
-                  return const Center(child: Text('No matching stations found.'));
+                  return const Center(
+                    child: Text('No matching stations found.'),
+                  );
                 }
 
                 return ListView.builder(

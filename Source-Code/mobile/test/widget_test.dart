@@ -94,9 +94,7 @@ void main() {
     });
 
     await tester.pumpWidget(
-      MaterialApp(
-        home: SearchScreen(loadStations: () async => [station]),
-      ),
+      MaterialApp(home: SearchScreen(loadStations: () async => [station])),
     );
     await tester.pumpAndSettle();
 
