@@ -1,4 +1,6 @@
 import 'package:electric_track/models/station.dart';
+import 'package:electric_track/screens/login_screen.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -21,5 +23,20 @@ void main() {
     expect(station.availablePorts, 3);
     expect(station.connectors.first.powerKw, 50);
     expect(station.amenities, ['Cafe']);
+  });
+
+  testWidgets('login validates email and offers sign-up', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: LoginScreen()),
+    );
+
+    await tester.tap(find.text('Log in'));
+    await tester.pump();
+    expect(find.text('Enter your email.'), findsOneWidget);
+
+    await tester.tap(find.text('New to Electric Track? Sign up'));
+    await tester.pump();
+    expect(find.text('Create account'), findsOneWidget);
+    expect(find.text('Confirm password'), findsOneWidget);
   });
 }

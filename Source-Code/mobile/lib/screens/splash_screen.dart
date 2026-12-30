@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'station_list_screen.dart';
+import 'login_screen.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -26,7 +26,7 @@ class _SplashScreenState extends State<SplashScreen>
     Future<void>.delayed(const Duration(seconds: 2), () {
       if (!mounted) return;
       Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(builder: (_) => const StationListScreen()),
+        MaterialPageRoute<void>(builder: (_) => const LoginScreen()),
       );
     });
   }
