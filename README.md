@@ -1,0 +1,103 @@
+# Electric Track
+
+Electric Track is a starter project for discovering EV charging stations. It contains an Android app built with Flutter/Dart, a JavaScript REST API built with Node.js/Express, a React admin dashboard, and MongoDB for station data.
+
+## Folder structure
+
+```text
+.
+├── Source-Code/
+│   └── mobile/                 # Flutter Android app: browse and filter stations
+├── api/
+│   ├── src/
+│   │   ├── models/             # Mongoose station model
+│   │   ├── routes/             # REST API endpoints
+│   │   ├── utils/              # Request validation
+│   │   ├── app.js              # Express middleware and routes
+│   │   └── server.js           # MongoDB connection and HTTP startup
+│   ├── test/                   # Node.js built-in tests
+│   └── .env.example            # Local API configuration template
+├── admin/                      # React + Vite station-management dashboard
+├── docker-compose.yml          # Local MongoDB service
+└── README.md
+```
+
+## Run locally
+
+Requirements: Flutter SDK, Node.js 20+, npm, and Docker Desktop (or a MongoDB server).
+
+1. Start MongoDB from the repository root:
+
+   ```powershell
+   docker compose up -d mongodb
+   ```
+
+2. Start the API in a terminal:
+
+   ```powershell
+   cd api
+   Copy-Item .env.example .env
+   npm install
+   npm run seed
+   npm run dev
+   ```
+
+   The API listens on `http://localhost:4000`. `GET /health` checks API availability;
+   station endpoints are under `/api/stations`.
+
+3. Start the admin dashboard in another terminal:
+
+   ```powershell
+   cd admin
+   npm install
+   npm run dev
+   ```
+
+   Open the Vite URL (normally `http://localhost:5173`). Set `VITE_API_URL` in
+   `admin/.env` to override the API URL.
+
+4. Run the Android app in a third terminal:
+
+   ```powershell
+   cd Source-Code/mobile
+   flutter run
+   ```
+
+   The default API URL uses Android Emulator's host bridge
+   (`http://10.0.2.2:4000/api`). For a physical device, pass your computer's
+   reachable LAN URL, for example:
+
+   ```powershell
+   flutter run --dart-define=API_BASE_URL=http://192.168.1.10:4000/api
+   ```
+
+   The Android debug manifest allows cleartext HTTP for local development only.
+   Use HTTPS and a production API URL for release builds.
+
+## API overview
+
+- `GET /api/stations` — list stations; supports `?search=...`, `?connector=CCS2`,
+  and `?available=true`.
+- `POST /api/stations` — add a station (used by the admin dashboard).
+- `PATCH /api/stations/:id` — update a station's open/closed/maintenance status.
+- `DELETE /api/stations/:id` — remove a station.
+- `GET /health` — service health check.
+
+The dashboard currently has no login/authentication. Add authentication and role-based
+authorization before exposing station-management endpoints publicly.
+
+## Checks
+
+```powershell
+cd api
+npm test
+npm run lint
+cd ..\admin
+npm run build
+cd ..\Source-Code\mobile
+flutter analyze
+flutter test
+```
+
+This starter provides station discovery and management, not live charger telemetry,
+booking, payments, geolocation, or navigation. Those can be added as separate features.

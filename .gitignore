@@ -1,0 +1,19 @@
+# Node / React
+node_modules/
+admin/dist/
+api/.env
+npm-debug.log*
+
+# Flutter / Android
+Source-Code/mobile/.dart_tool/
+Source-Code/mobile/.flutter-plugins
+Source-Code/mobile/.flutter-plugins-dependencies
+Source-Code/mobile/.packages
+Source-Code/mobile/build/
+Source-Code/mobile/android/local.properties
+Source-Code/mobile/android/.gradle/
+Source-Code/mobile/android/app/*.iml
+
+# Local tooling
+.DS_Store
+Thumbs.db
