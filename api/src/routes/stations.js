@@ -1,6 +1,7 @@
 const express = require("express");
 const Station = require("../models/Station");
 const { validateStationInput } = require("../utils/validateStation");
+const { normalizeReview } = require("../utils/validateReview");
 
 const router = express.Router();
 
@@ -83,6 +84,37 @@ router.delete("/:id", async (request, response, next) => {
       return response.status(404).json({ error: "Station not found." });
     }
     return response.status(204).end();
+  } catch (error) {
+    return next(error);
+  }
+});
+
+router.post("/:id/reviews", async (request, response, next) => {
+  const { errors, data } = normalizeReview(request.body);
+  if (errors.length) {
+    return response.status(400).json({ error: errors.join(" ") });
+  }
+
+  try {
+    const station = await Station.findByIdAndUpdate(
+      request.params.id,
+      { $push: { reviews: data } },
+      { new: true, runValidators: true },
+    );
+    if (!station) {
+      return response.status(404).json({ error: "Station not found." });
+    }
+
+    const review = station.reviews[station.reviews.length - 1];
+    return response.status(201).json({
+      review: {
+        id: review.id,
+        author: review.author,
+        rating: review.rating,
+        comment: review.comment,
+        createdAt: review.createdAt,
+      },
+    });
   } catch (error) {
     return next(error);
   }
