@@ -33,10 +33,7 @@ class AuthService {
     }
   }
 
-  Future<void> login({
-    required String email,
-    required String password,
-  }) async {
+  Future<void> login({required String email, required String password}) async {
     final uri = Uri.parse('$_baseUrl/auth/login');
     try {
       final result = await _post(uri, {
@@ -49,14 +46,11 @@ class AuthService {
     }
   }
 
-  Future<Map<String, dynamic>> _post(
-    Uri uri,
-    Map<String, String> body,
-  ) async {
+  Future<Map<String, dynamic>> _post(Uri uri, Map<String, String> body) async {
     try {
-      final request = await _client.postUrl(uri).timeout(
-        const Duration(seconds: 10),
-      );
+      final request = await _client
+          .postUrl(uri)
+          .timeout(const Duration(seconds: 10));
       request.headers.contentType = ContentType.json;
       request.write(jsonEncode(body));
 
@@ -79,7 +73,9 @@ class AuthService {
         throw HttpException(message, uri: uri);
       }
       if (result is! Map<String, dynamic>) {
-        throw const FormatException('The authentication API returned invalid data.');
+        throw const FormatException(
+          'The authentication API returned invalid data.',
+        );
       }
       return result;
     } on SocketException {
@@ -94,7 +90,9 @@ class AuthService {
   Future<void> _saveToken(Map<String, dynamic> result) async {
     final token = result['token'];
     if (token is! String || token.isEmpty) {
-      throw const FormatException('The authentication API did not return a token.');
+      throw const FormatException(
+        'The authentication API did not return a token.',
+      );
     }
     await AuthSession.saveToken(token);
   }

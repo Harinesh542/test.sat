@@ -52,10 +52,7 @@ class _StationDetailsScreenState extends State<StationDetailsScreen> {
   Future<void> _toggleFavorite() async {
     setState(() => _savingFavorite = true);
     try {
-      await FavoritesService().setFavorite(
-        station.id,
-        favorite: !_isFavorite,
-      );
+      await FavoritesService().setFavorite(station.id, favorite: !_isFavorite);
       if (!mounted) return;
       setState(() => _isFavorite = !_isFavorite);
       ScaffoldMessenger.of(context).showSnackBar(
@@ -68,7 +65,9 @@ class _StationDetailsScreenState extends State<StationDetailsScreen> {
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.toString().replaceFirst('Exception: ', ''))),
+        SnackBar(
+          content: Text(error.toString().replaceFirst('Exception: ', '')),
+        ),
       );
     } finally {
       if (mounted) setState(() => _savingFavorite = false);
@@ -99,13 +98,15 @@ class _StationDetailsScreenState extends State<StationDetailsScreen> {
         _commentController.clear();
         _rating = 5;
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Review added. Thank you!')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Review added. Thank you!')));
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.toString().replaceFirst('Exception: ', ''))),
+        SnackBar(
+          content: Text(error.toString().replaceFirst('Exception: ', '')),
+        ),
       );
     } finally {
       if (mounted) setState(() => _savingReview = false);
@@ -218,103 +219,103 @@ class _StationDetailsScreenState extends State<StationDetailsScreen> {
           ),
           const SizedBox(height: 12),
           if (_reviews.isEmpty)
-            const _DetailsCard(children: [Text('No reviews yet. Be the first!')])
+            const _DetailsCard(
+              children: [Text('No reviews yet. Be the first!')],
+            )
           else
             ..._reviews.map((review) => _ReviewCard(review: review)),
         ],
       ),
     );
   }
+}
 
-  class _ReviewForm extends StatelessWidget {
-    const _ReviewForm({
-      required this.authorController,
-      required this.commentController,
-      required this.rating,
-      required this.saving,
-      required this.onRatingChanged,
-      required this.onSubmit,
-    });
+class _ReviewForm extends StatelessWidget {
+  const _ReviewForm({
+    required this.authorController,
+    required this.commentController,
+    required this.rating,
+    required this.saving,
+    required this.onRatingChanged,
+    required this.onSubmit,
+  });
 
-    final TextEditingController authorController;
-    final TextEditingController commentController;
-    final int rating;
-    final bool saving;
-    final ValueChanged<int> onRatingChanged;
-    final VoidCallback onSubmit;
+  final TextEditingController authorController;
+  final TextEditingController commentController;
+  final int rating;
+  final bool saving;
+  final ValueChanged<int> onRatingChanged;
+  final VoidCallback onSubmit;
 
-    @override
-    Widget build(BuildContext context) {
-      return _DetailsCard(
-        children: [
-          TextField(
-            controller: authorController,
-            maxLength: 80,
-            decoration: const InputDecoration(
-              labelText: 'Name (optional)',
-              counterText: '',
+  @override
+  Widget build(BuildContext context) {
+    return _DetailsCard(
+      children: [
+        TextField(
+          controller: authorController,
+          maxLength: 80,
+          decoration: const InputDecoration(
+            labelText: 'Name (optional)',
+            counterText: '',
+          ),
+        ),
+        const SizedBox(height: 12),
+        DropdownButtonFormField<int>(
+          initialValue: rating,
+          decoration: const InputDecoration(labelText: 'Rating'),
+          items: List.generate(
+            5,
+            (index) => DropdownMenuItem(
+              value: index + 1,
+              child: Text('${index + 1} star${index == 0 ? '' : 's'}'),
             ),
           ),
-          const SizedBox(height: 12),
-          DropdownButtonFormField<int>(
-            initialValue: rating,
-            decoration: const InputDecoration(labelText: 'Rating'),
-            items: List.generate(
-              5,
-              (index) => DropdownMenuItem(
-                value: index + 1,
-                child: Text('${index + 1} star${index == 0 ? '' : 's'}'),
-              ),
-            ),
-            onChanged: saving ? null : (value) {
-              if (value != null) onRatingChanged(value);
-            },
+          onChanged: saving ? null : onRatingChanged,
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          controller: commentController,
+          maxLength: 1000,
+          maxLines: 3,
+          decoration: const InputDecoration(
+            labelText: 'Your review',
+            hintText: 'Share useful details about this charging station',
           ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: commentController,
-            maxLength: 1000,
-            maxLines: 3,
-            decoration: const InputDecoration(
-              labelText: 'Your review',
-              hintText: 'Share useful details about this charging station',
-            ),
-          ),
-          const SizedBox(height: 12),
-          FilledButton(
-            onPressed: saving ? null : onSubmit,
-            child: Text(saving ? 'Submitting…' : 'Submit review'),
-          ),
-        ],
-      );
-    }
+        ),
+        const SizedBox(height: 12),
+        FilledButton(
+          onPressed: saving ? null : onSubmit,
+          child: Text(saving ? 'Submitting…' : 'Submit review'),
+        ),
+      ],
+    );
   }
+}
 
-  class _ReviewCard extends StatelessWidget {
-    const _ReviewCard({required this.review});
+class _ReviewCard extends StatelessWidget {
+  const _ReviewCard({required this.review});
 
-    final StationReview review;
+  final StationReview review;
 
-    @override
-    Widget build(BuildContext context) {
-      return _DetailsCard(
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  review.author,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
+  @override
+  Widget build(BuildContext context) {
+    return _DetailsCard(
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                review.author,
+                style: const TextStyle(fontWeight: FontWeight.w700),
               ),
-              Text('${'★' * review.rating}${'☆' * (5 - review.rating)}'),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(review.comment),
-        ],
-      );
-    }
+            ),
+            Text('${'★' * review.rating}${'☆' * (5 - review.rating)}'),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Text(review.comment),
+      ],
+    );
   }
 }
 

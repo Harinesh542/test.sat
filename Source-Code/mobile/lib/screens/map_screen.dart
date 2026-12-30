@@ -34,7 +34,9 @@ class _MapScreenState extends State<MapScreen> {
             return const Center(child: CircularProgressIndicator());
           }
           if (snapshot.hasError) {
-            return Center(child: Text('Could not load stations: ${snapshot.error}'));
+            return Center(
+              child: Text('Could not load stations: ${snapshot.error}'),
+            );
           }
           final stations = snapshot.data ?? const <Station>[];
           final markers = stations.map((station) {

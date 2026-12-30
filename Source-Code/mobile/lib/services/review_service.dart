@@ -15,9 +15,9 @@ class ReviewService {
     final client = HttpClient();
     final uri = Uri.parse('$apiBaseUrl/stations/$stationId/reviews');
     try {
-      final request = await client.postUrl(uri).timeout(
-        const Duration(seconds: 10),
-      );
+      final request = await client
+          .postUrl(uri)
+          .timeout(const Duration(seconds: 10));
       request.headers.contentType = ContentType.json;
       request.write(
         jsonEncode({
@@ -46,11 +46,11 @@ class ReviewService {
           decoded['review'] is! Map<String, dynamic>) {
         throw const FormatException('The review API returned invalid data.');
       }
-      return StationReview.fromJson(
-        decoded['review'] as Map<String, dynamic>,
-      );
+      return StationReview.fromJson(decoded['review'] as Map<String, dynamic>);
     } on SocketException {
-      throw Exception('Could not reach the API. Check that the server is running.');
+      throw Exception(
+        'Could not reach the API. Check that the server is running.',
+      );
     } on TimeoutException {
       throw Exception('Review request timed out. Please try again.');
     } finally {

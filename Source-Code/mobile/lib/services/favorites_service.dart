@@ -27,7 +27,9 @@ class FavoritesService {
       }
       return decoded['favorite'] as bool;
     } on SocketException {
-      throw Exception('Could not reach the API. Check that the server is running.');
+      throw Exception(
+        'Could not reach the API. Check that the server is running.',
+      );
     } on TimeoutException {
       throw Exception('Favorite request timed out. Please try again.');
     } finally {
@@ -61,12 +63,13 @@ class FavoritesService {
       }
       return decoded
           .map(
-            (item) =>
-                Station.fromJson(Map<String, dynamic>.from(item as Map)),
+            (item) => Station.fromJson(Map<String, dynamic>.from(item as Map)),
           )
           .toList();
     } on SocketException {
-      throw Exception('Could not reach the API. Check that the server is running.');
+      throw Exception(
+        'Could not reach the API. Check that the server is running.',
+      );
     } on TimeoutException {
       throw Exception('Loading favorites timed out. Please try again.');
     } finally {
@@ -98,7 +101,9 @@ class FavoritesService {
         );
       }
     } on SocketException {
-      throw Exception('Could not reach the API. Check that the server is running.');
+      throw Exception(
+        'Could not reach the API. Check that the server is running.',
+      );
     } on TimeoutException {
       throw Exception('Updating favorite timed out. Please try again.');
     } finally {

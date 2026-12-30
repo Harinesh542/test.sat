@@ -152,10 +152,7 @@ class _HomeScreenState extends State<HomeScreen> {
         selectedIndex: 0,
         destinations: const [
           NavigationDestination(icon: Icon(Icons.home_outlined), label: 'Home'),
-          NavigationDestination(
-            icon: Icon(Icons.map_outlined),
-            label: 'Map',
-          ),
+          NavigationDestination(icon: Icon(Icons.map_outlined), label: 'Map'),
           NavigationDestination(
             icon: Icon(Icons.favorite_border),
             label: 'Favorites',
@@ -163,9 +160,9 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
         onDestinationSelected: (index) {
           if (index == 1) {
-            Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const MapScreen()),
-            );
+            Navigator.of(
+              context,
+            ).push(MaterialPageRoute<void>(builder: (_) => const MapScreen()));
           } else if (index == 2) {
             Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => const FavoritesScreen()),

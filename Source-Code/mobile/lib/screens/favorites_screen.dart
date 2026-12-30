@@ -49,14 +49,19 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(snapshot.error.toString()),
-                  TextButton(onPressed: _refresh, child: const Text('Try again')),
+                  TextButton(
+                    onPressed: _refresh,
+                    child: const Text('Try again'),
+                  ),
                 ],
               ),
             );
           }
           final stations = snapshot.data ?? const <Station>[];
           if (stations.isEmpty) {
-            return const Center(child: Text('You have no favorite stations yet.'));
+            return const Center(
+              child: Text('You have no favorite stations yet.'),
+            );
           }
           return ListView.builder(
             padding: const EdgeInsets.all(16),
@@ -65,21 +70,21 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
               station: stations[index],
               isFavorite: true,
               onToggleFavorite: () {
-                FavoritesService().setFavorite(
-                  stations[index].id,
-                  favorite: false,
-                ).then((_) {
-                  if (mounted) _refresh();
-                }).catchError((Object error) {
-                  if (!mounted) return;
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        error.toString().replaceFirst('Exception: ', ''),
-                      ),
-                    ),
-                  );
-                });
+                FavoritesService()
+                    .setFavorite(stations[index].id, favorite: false)
+                    .then((_) {
+                      if (mounted) _refresh();
+                    })
+                    .catchError((Object error) {
+                      if (!mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            error.toString().replaceFirst('Exception: ', ''),
+                          ),
+                        ),
+                      );
+                    });
               },
             ),
           );
